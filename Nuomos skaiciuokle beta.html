@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuomos skaičiuoklė (beta)</title>
+<meta name="claude:search" content="Beta version of a theatre props, costumes and stage-set rental page with a live price calculator. A visitor browses a catalogue of items with pictures, picks rental dates, adds items to an order and optionally ticks insurance and transport, and sees the price breakdown and deposit. Black-and-white layout like an online rental shop or marketplace listing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact, public-service shop; trustworthy numbers.
+   IDEA: a theatre store-room catalogue card + a box-office receipt.
+   PICTURE: large monochrome item "photo" beside a live receipt that totals itself.
+   COLOUR and TYPE: theatre brand is strictly black/white; greys for structure only. Inter Tight + Inter.
+   LAYOUT: brand band, catalogue strip, item | order receipt, method at the foot. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0c0c);--ink:light-dark(#0b0b0b,#f2f2f2);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#d6d6d6,#333);--soft:light-dark(#f3f3f3,#181818);--pic:light-dark(#e9e9e9,#1d1d1d);--inv:light-dark(#0b0b0b,#f2f2f2);--invt:light-dark(#fff,#0b0b0b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:2px solid var(--ink);padding-block:14px}
+.top .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.logo{width:62px;height:62px;display:block}
+:root[data-theme=dark] .logo{filter:invert(1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:invert(1)}}
+.top h1{font-size:clamp(24px,3vw,34px);font-weight:800}
+.top p{margin:2px 0 0;color:var(--mut);font-size:15px}
+.beta{margin-left:auto;border:1.5px solid var(--ink);padding:4px 10px;font-size:13px;font-weight:600}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <img class="logo" alt="Alytaus miesto teatras" src="data:image/png;base64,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">
+    <div><h1>Rekvizito ir kostiumų nuoma</h1><p>Pasirinkite daiktus, datas ir pamatykite kainą iš karto</p></div>
+    <span class="beta">Beta versija</span>
+  </div>
+</header>
+
+<style>
+.cat{padding-bottom:8px}
+.cat .head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.cat h2{font-size:22px}
+.note{font-size:13px;color:var(--mut)}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:none;padding:6px 12px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--inv);color:var(--invt);border-color:var(--inv)}
+.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.card{flex:0 0 190px;scroll-snap-align:start;border:1.5px solid var(--line);background:none;padding:0;text-align:left;cursor:pointer}
+.card[aria-current=true]{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
+.card .ph{height:130px;background:var(--pic);display:grid;place-items:center;overflow:hidden}
+.card .ph svg,.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .t{padding:8px 10px 10px}
+.card b{display:block;font-size:14px;line-height:1.3}
+.card span{font-size:13px;color:var(--mut)}
+</style>
+<section class="band cat">
+  <div class="wrap">
+    <div class="head">
+      <div><h2>Katalogas</h2><div class="note">Daiktai, nuotraukos ir sumos yra pavyzdiniai, skirti išbandyti skaičiavimą.</div></div>
+      <div class="filters" id="filters"></div>
+    </div>
+    <div class="strip" id="strip"></div>
+  </div>
+</section>
+
+<style>
+.main .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){.main .wrap{grid-template-columns:minmax(0,1fr)}}
+.photo{aspect-ratio:4/3;background:var(--pic);position:relative;overflow:hidden}
+.photo svg,.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.up{position:absolute;right:10px;bottom:10px;background:var(--bg);border:1.5px solid var(--ink);padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:40px;display:flex;align-items:center}
+.up input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.item h2{font-size:clamp(28px,3.4vw,40px);margin:18px 0 6px}
+.item .desc{color:var(--mut);margin:0 0 14px;max-width:60ch}
+.specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+@media(max-width:520px){.specs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.specs div{padding:10px 10px 10px 0}
+.specs small{display:block;font-size:13px;color:var(--mut)}
+.specs b{font-size:18px;font-family:"Inter Tight",sans-serif}
+.calc{margin:14px 0;background:var(--soft);padding:14px 16px;font-size:15px}
+.calc .f{font-family:"Inter Tight",sans-serif;font-size:19px;font-weight:700;margin-top:4px}
+.add{width:100%;min-height:52px;background:var(--inv);color:var(--invt);border:0;font-weight:600;font-size:17px;cursor:pointer}
+.add[disabled]{opacity:.45;cursor:default}
+</style>
+<section class="band main">
+  <div class="wrap">
+    <article class="item" id="item"></article>
+
+<style>
+.order{border:2px solid var(--ink);padding:18px;position:sticky;top:12px}
+@media(max-width:860px){.order{position:static}}
+.order h2{font-size:24px;margin-bottom:12px}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label.f{display:block;font-size:13px;color:var(--mut)}
+input[type=date],select{width:100%;min-height:44px;font-size:16px;border:1.5px solid var(--line);background:var(--bg);padding:6px 8px;margin-top:3px}
+.days{font-size:14px;margin:8px 0 12px}
+.lines{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.lines li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lines small{display:block;color:var(--mut);font-size:13px}
+.x{background:none;border:0;width:36px;height:36px;cursor:pointer;font-size:20px;color:var(--mut)}
+.empty{color:var(--mut);font-size:15px;padding:10px 0}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.opt input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--ink);flex:none}
+.opt .r{margin-left:auto;text-align:right}
+.opt small{display:block;color:var(--mut);font-size:13px}
+.sub{padding-left:32px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.rows{margin:12px 0 0;font-size:15px}
+.rows div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.rows .muted{color:var(--mut)}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);margin-top:8px;padding-top:10px}
+.total b{font-family:"Inter Tight",sans-serif;font-size:clamp(34px,4vw,46px);font-weight:800}
+.dep{font-size:14px;color:var(--mut);margin:6px 0 14px}
+.send{width:100%;min-height:52px;border:2px solid var(--ink);background:var(--bg);font-weight:600;font-size:17px;cursor:pointer}
+.msg{margin-top:10px;font-size:14px;padding:10px;background:var(--soft);display:none}
+.spin{color:var(--mut)}
+</style>
+    <aside class="order" aria-label="Užsakymas">
+      <h2>Jūsų užsakymas</h2>
+      <div class="dates">
+        <label class="f">Nuomos pradžia<input type="date" id="d1"></label>
+        <label class="f">Grąžinimas<input type="date" id="d2"></label>
+      </div>
+      <div class="days" id="days"></div>
+      <ul class="lines" id="lines"></ul>
+      <label class="opt"><input type="checkbox" id="ins">
+        <span>Draudimas nuo sugadinimo<small id="insNote">Skaičiuoja draudimo bendrovė</small></span>
+        <span class="r num" id="insV">–</span></label>
+      <label class="opt"><input type="checkbox" id="tr">
+        <span>Transportavimas į abi puses<small>Skaičiuoja transporto tiekėjas</small></span>
+        <span class="r num" id="trV">–</span></label>
+      <div class="sub" id="trBox" hidden><label class="f">Pristatymo vieta<select id="dest"></select></label></div>
+      <div class="rows" id="rows"></div>
+      <div class="total"><span>Iš viso</span><b class="num" id="tot">0,00 €</b></div>
+      <div class="dep" id="dep"></div>
+      <button class="send" id="send">Pateikti užklausą</button>
+      <div class="msg" id="msg" role="status"></div>
+    </aside>
+  </div>
+</section>
+
+<style>
+.how{border-top:2px solid var(--ink);margin-top:20px}
+.how h2{font-size:26px;margin-bottom:6px}
+.formula{font-family:"Inter Tight",sans-serif;font-size:clamp(24px,3.5vw,36px);font-weight:800;margin:10px 0 4px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin-top:18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mut);font-weight:500}
+td.n{text-align:right}
+.how h3{font-size:17px;margin-bottom:6px}
+</style>
+<section class="band how">
+  <div class="wrap">
+    <h2>Kaip skaičiuojama kaina</h2>
+    <div class="formula">N = B × Ku × Ks × T + A</div>
+    <p class="note">B – bazinis paros įkainis pagal daikto vertę; Ku – unikalumo, Ks – tvarkymo koeficientas; T – apmokamos paros su mažėjimu; A – užsakymo mokestis. Vieno daikto nuomos dalis neviršija 50 % jo vertės. PVM netaikomas.</p>
+    <div class="grid3">
+      <div><h3>Vertės intervalai</h3><table><thead><tr><th>Daikto vertė</th><th style="text-align:right">B, € / para</th></tr></thead><tbody id="tB"></tbody></table></div>
+      <div><h3>Nuomos trukmė</h3><table><thead><tr><th>Paros</th><th style="text-align:right">Koeficientas</th></tr></thead><tbody>
+        <tr><td>1–3 para</td><td class="n">1,0</td></tr><tr><td>4–7 para</td><td class="n">0,7</td></tr><tr><td>Nuo 8 paros</td><td class="n">0,5</td></tr></tbody></table></div>
+      <div><h3>Kiti mokesčiai</h3><table><tbody>
+        <tr><td>Užsakymo mokestis A</td><td class="n num">15,00 €</td></tr>
+        <tr><td>Kostiumo valymas</td><td class="n num">8,00 € / vnt.</td></tr>
+        <tr><td>Užstatas be draudimo</td><td class="n">40 % vertės</td></tr>
+        <tr><td>Užstatas su draudimu</td><td class="n">15 % vertės</td></tr></tbody></table>
+        <p class="note">Unikaliems daiktams (Ku 2,0) draudimas privalomas.</p></div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const A=15, CLEAN=8, CAP=.5;
+const INT=[[40,3],[80,5],[200,8],[500,15],[1000,25]];
+const KU={1:'Įprastas',1.5:'Meninės vertės',2:'Unikalus'};
+const KS={1:'Paprastas',1.3:'Sudėtingas',1.6:'Ypač sudėtingas'};
+const SIZE={S:1,M:1.4,L:2};
+const DEST=[['Alytus (miestas)',8],['Druskininkai',50],['Marijampolė',60],['Kaunas',70],['Vilnius',105],['Klaipėda',290]];
+const pic={
+chair:'<rect x="0" y="0" width="400" height="300" fill="var(--pic)"/><ellipse cx="200" cy="268" rx="95" ry="10" fill="#000" opacity=".12"/><path d="M150 70h100v110h-100z" fill="none" stroke="currentColor" stroke-width="9"/><path d="M165 90h70M165 115h70M165 140h70" stroke="currentColor" stroke-width="5"/><path d="M135 180h130v18h-130z" fill="currentColor"/><path d="M148 198l-8 68M252 198l8 68M175 198l-3 56M225 198l3 56" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>',
+dress:'<rect width="400" height="300" fill="var(--pic)"/><ellipse cx="200" cy="278" rx="120" ry="9" fill="#000" opacity=".12"/><path d="M200 40v18" stroke="currentColor" stroke-width="5"/><path d="M176 58h48l10 22-14 50h-40l-14-50z" fill="currentColor"/><path d="M180 130h40l78 140H102z" fill="currentColor" opacity=".85"/><path d="M140 200c20 8 40 8 60 0s40-8 60 0M125 235c25 10 50 10 75 0s50-10 75 0" stroke="var(--pic)" stroke-width="4" fill="none"/><path d="M176 64l-30 46M224 64l30 46" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>',
+column:'<rect width="400" height="300" fill="var(--pic)"/><ellipse cx="200" cy="276" rx="80" ry="9" fill="#000" opacity=".12"/><path d="M150 40h100v20h-100zM158 60h84v10h-84zM158 250h84v10h-84zM148 260h104v14h-104z" fill="currentColor"/><path d="M166 70h68v180h-68z" fill="none" stroke="currentColor" stroke-width="6"/><path d="M183 74v172M200 74v172M217 74v172" stroke="currentColor" stroke-width="3"/>',
+wall:'<rect width="400" height="300" fill="var(--pic)"/><ellipse cx="200" cy="278" rx="160" ry="9" fill="#000" opacity=".12"/><path d="M60 40h280v230H60z" fill="none" stroke="currentColor" stroke-width="8"/><path d="M60 100h280M60 160h280M60 220h280M130 40v60M270 40v60M200 100v60M100 160v60M300 160v60M200 220v50" stroke="currentColor" stroke-width="4"/><path d="M160 180h80v90h-80z" fill="currentColor"/><path d="M60 270l-14 0M340 270l14 0" stroke="currentColor" stroke-width="8"/>',
+crown:'<rect width="400" height="300" fill="var(--pic)"/><ellipse cx="200" cy="236" rx="100" ry="10" fill="#000" opacity=".12"/><path d="M110 210l-14-110 54 50 50-80 50 80 54-50-14 110z" fill="currentColor"/><path d="M110 210h180v20H110z" fill="currentColor"/><circle cx="200" cy="175" r="12" fill="var(--pic)"/><circle cx="150" cy="185" r="8" fill="var(--pic)"/><circle cx="250" cy="185" r="8" fill="var(--pic)"/><circle cx="96" cy="96" r="9" fill="currentColor"/><circle cx="200" cy="64" r="9" fill="currentColor"/><circle cx="304" cy="96" r="9" fill="currentColor"/>',
+phono:'<rect width="400" height="300" fill="var(--pic)"/><ellipse cx="200" cy="270" rx="110" ry="9" fill="#000" opacity=".12"/><path d="M110 200h180v64H110z" fill="currentColor"/><path d="M120 196h160" stroke="currentColor" stroke-width="6"/><path d="M230 196c0-40 0-70 10-90" stroke="currentColor" stroke-width="8" fill="none"/><path d="M240 106L330 30c18 40 10 90-20 120z" fill="currentColor"/><ellipse cx="322" cy="88" rx="14" ry="58" transform="rotate(-38 322 88)" fill="var(--pic)" opacity=".5"/><circle cx="200" cy="232" r="10" fill="var(--pic)"/>'};
+const items=[
+ {id:'kede',n:'Medinė kėdė „Viena“',k:'Rekvizitas',v:25,ku:1,ks:1,s:'S',p:'chair',d:'Lenkto medžio kėdė, tinka buitinėms ir epochos scenoms.'},
+ {id:'barokas',n:'Baroko suknelė',k:'Kostiumas',v:120,ku:1.5,ks:1,s:'S',p:'dress',d:'Sukurta spektakliui, dydis 40–42. Po kiekvienos nuomos valoma.'},
+ {id:'kolona',n:'Dekoratyvinė kolona',k:'Dekoracija',v:180,ku:1,ks:1.3,s:'M',p:'column',d:'Lengva konstrukcija, 2,2 m aukščio, išardoma į dvi dalis.'},
+ {id:'sienele',n:'Scenos sienelė su durimis',k:'Dekoracija',v:900,ku:1,ks:1.6,s:'L',p:'wall',d:'4 × 3 m rėmas su veikiančiomis durimis. Montuoja teatro specialistas.'},
+ {id:'karuna',n:'Karaliaus karūna',k:'Rekvizitas',v:65,ku:2,ks:1.3,s:'S',p:'crown',d:'Rankų darbo, pagaminta teatro dirbtuvėse. Nebeatkuriama.'},
+ {id:'gramofonas',n:'Senovinis gramofonas',k:'Rekvizitas',v:350,ku:2,ks:1.6,s:'S',p:'phono',d:'Autentiškas XX a. pradžios daiktas, veikiantis. Trapus.'}];
+const photos={};
+const $=id=>document.getElementById(id);
+const eur=x=>x.toLocaleString('lt-LT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const k1=x=>x.toLocaleString('lt-LT',{minimumFractionDigits:1});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const B=v=>{for(const[m,b]of INT) if(v<=m) return b; return Math.round(v*.025*100)/100};
+const band=v=>{let lo=0;for(const[m]of INT){if(v<=m) return (lo?(lo+.01).toLocaleString('lt-LT'):'0')+'–'+m+' €';lo=m}return '> 1000 €'};
+const T=d=>Math.min(d,3)*1+Math.max(0,Math.min(d,7)-3)*.7+Math.max(0,d-7)*.5;
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+function svg(it){return photos[it.id]?`<img alt="${esc(it.n)}" src="${photos[it.id]}">`:`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(it.n)}" style="color:var(--ink)">${pic[it.p]}</svg>`}
+function days(){const a=pd($('d1').value),b=pd($('d2').value);return Math.max(1,Math.round((b-a)/864e5))}
+function rent(it,d){const t=T(d),raw=B(it.v)*it.ku*it.ks*t,cap=it.v*CAP;return{t,raw,cap,val:Math.min(raw,cap),capped:raw>cap}}
+
+let sel='barokas', filt='Visi', order=['barokas','kede'];
+const t0=new Date();const s=new Date(t0);s.setDate(s.getDate()+7);const e=new Date(s);e.setDate(e.getDate()+5);
+$('d1').value=iso(s);$('d2').value=iso(e);$('d1').min=iso(t0);
+$('dest').innerHTML=DEST.map((d,i)=>`<option value="${i}">${d[0]}</option>`).join('');$('dest').value='4';
+$('tB').innerHTML=INT.map((r,i)=>`<tr><td>${i?INT[i-1][0]+'–':'0–'}${r[0]} €</td><td class="n num">${eur(r[1])}</td></tr>`).join('')+'<tr><td>Daugiau nei 1000 €</td><td class="n">2,5 % vertės</td></tr>';
+
+function renderFilters(){const ks=['Visi',...new Set(items.map(i=>i.k))];$('filters').innerHTML=ks.map(k=>`<button class="chip" aria-pressed="${k===filt}" data-f="${k}">${k}</button>`).join('')}
+function renderStrip(){const d=days();$('strip').innerHTML=items.filter(i=>filt==='Visi'||i.k===filt).map(i=>`<button class="card" data-id="${i.id}" aria-current="${i.id===sel}"><div class="ph">${svg(i)}</div><div class="t"><b>${esc(i.n)}</b><span>nuo ${eur(B(i.v)*i.ku*i.ks)} / parą</span></div></button>`).join('')}
+function renderItem(){const it=items.find(i=>i.id===sel),d=days(),r=rent(it,d),inO=order.includes(it.id);
+ $('item').innerHTML=`<div class="photo">${svg(it)}<label class="up">Įkelti nuotrauką<input type="file" accept="image/*" id="file"></label></div>
+ <h2>${esc(it.n)}</h2><p class="desc">${esc(it.k)} · ${esc(it.d)}</p>
+ <div class="specs"><div><small>Vertė</small><b class="num">${eur(it.v)}</b></div><div><small>Intervalas</small><b>${band(it.v)}</b></div><div><small>Unikalumas Ku</small><b>${k1(it.ku)}</b> <small>${KU[it.ku]}</small></div><div><small>Tvarkymas Ks</small><b>${k1(it.ks)}</b> <small>${KS[it.ks]}</small></div></div>
+ <div class="calc">Šio daikto nuoma ${d} ${d===1?'parai':'paroms'}${it.k==='Kostiumas'?' (+ valymas '+eur(CLEAN)+')':''}
+ <div class="f num">${eur(B(it.v))} × ${k1(it.ku)} × ${k1(it.ks)} × ${k1(Math.round(r.t*10)/10)} = ${eur(r.raw)}</div>
+ ${r.capped?`<div class="note">Taikomos lubos: 50 % vertės = ${eur(r.cap)}</div>`:''}<div class="note">Užsakymo mokestis ${eur(A)} pridedamas vieną kartą visam užsakymui.</div></div>
+ <button class="add" id="add" ${inO?'disabled':''}>${inO?'Jau užsakyme':'Pridėti į užsakymą'}</button>`;
+ $('file').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{photos[it.id]=rd.result;renderAll()};rd.readAsDataURL(f)};
+ $('add').onclick=()=>{order.push(it.id);renderAll()}}
+
+let api=0;
+function renderOrder(){const d=days(),its=order.map(id=>items.find(i=>i.id===id));
+ $('days').innerHTML=`<b>${d}</b> ${d===1?'para':d<10?'paros':'parų'} · apmokamos paros su mažėjimu: <b class="num">${k1(Math.round(T(d)*10)/10)}</b>`;
+ $('lines').innerHTML=its.length?its.map(it=>{const r=rent(it,d);return `<li><span>${esc(it.n)}<small>${eur(B(it.v))} × ${k1(it.ku)} × ${k1(it.ks)} × ${k1(Math.round(r.t*10)/10)}${r.capped?' · lubos':''}</small></span><span class="num">${eur(r.val)}</span><button class="x" data-rm="${it.id}" aria-label="Pašalinti ${esc(it.n)}">×</button></li>`}).join(''):'<li class="empty">Užsakymas tuščias. Pasirinkite daiktą kataloge.</li>';
+ const must=its.some(i=>i.ku===2);if(must)$('ins').checked=true;$('ins').disabled=must;
+ $('insNote').textContent=must?'Privalomas: užsakyme yra unikalus daiktas':'Skaičiuoja draudimo bendrovė';
+ $('trBox').hidden=!$('tr').checked;
+ const N=its.reduce((a,it)=>a+rent(it,d).val,0),fee=its.length?A:0,cl=its.filter(i=>i.k==='Kostiumas').length*CLEAN,val=its.reduce((a,i)=>a+i.v,0);
+ const id=++api;const ins=$('ins').checked&&its.length,tr=$('tr').checked&&its.length;
+ const D=ins?Math.max(5,Math.round(val*.003*d*100)/100):0;
+ const sz=Math.max(1,...its.map(i=>SIZE[i.s]));const km=DEST[+$('dest').value][1];const Tr=tr?Math.round((20+km*.8)*sz*2):0;
+ $('insV').innerHTML=ins?'<span class="spin">skaičiuojama…</span>':'–';$('trV').innerHTML=tr?'<span class="spin">skaičiuojama…</span>':'–';
+ const draw=()=>{if(id!==api)return;
+  if(ins)$('insV').textContent=eur(D);if(tr)$('trV').textContent=eur(Tr);
+  const R=[['Nuoma',N],['Užsakymo mokestis',fee]];if(cl)R.push(['Kostiumų valymas',cl]);if(ins)R.push(['Draudimas',D]);if(tr)R.push(['Transportas',Tr]);
+  $('rows').innerHTML=R.map(([a,b])=>`<div><span>${a}</span><span class="num">${eur(b)}</span></div>`).join('')+'<div class="muted"><span>PVM</span><span>netaikomas</span></div>';
+  $('tot').textContent=eur(N+fee+cl+D+Tr);
+  $('dep').textContent=its.length?`Grąžinamas užstatas: ${eur(Math.round(val*(ins?.15:.4)*100)/100)} (${ins?'15':'40'} % daiktų vertės${ins?', su draudimu':', be draudimo'})`:'';};
+ (ins||tr)?setTimeout(draw,450):draw()}
+
+function renderAll(){renderFilters();renderStrip();renderItem();renderOrder()}
+document.addEventListener('click',ev=>{const c=ev.target.closest('[data-id]'),f=ev.target.closest('[data-f]'),r=ev.target.closest('[data-rm]');
+ if(c){sel=c.dataset.id;renderAll()} if(f){filt=f.dataset.f;renderAll()} if(r){order=order.filter(x=>x!==r.dataset.rm);renderAll()}});
+['d1','d2'].forEach(x=>$(x).addEventListener('change',()=>{if($('d2').value<=$('d1').value){const n=pd($('d1').value);n.setDate(n.getDate()+1);$('d2').value=iso(n)}renderAll()}));
+['ins','tr','dest'].forEach(x=>$(x).addEventListener('change',renderOrder));
+$('send').onclick=()=>{const m=$('msg');m.style.display='block';m.textContent=order.length?'Beta versija: užklausa nesiunčiama. Tikroje platformoje čia būtų patvirtinimas ir sutarties forma.':'Pirmiausia pridėkite bent vieną daiktą.'};
+renderAll();
+}
+</script>
+</body>
+</html>
