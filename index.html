@@ -4,160 +4,223 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rekvizito ir kostiumų nuoma</title>
-<meta name="claude:search" content="Beta rental page for theatre props, costumes and stage sets. Visitors browse or search a catalogue by item name, see each item's daily rental price, value and sale price, choose rental dates on a calendar and see the order total. A separate page explains the full pricing policy.">
+<meta name="claude:search" content="Rental catalogue for theatre props, costumes and stage sets, like an online marketplace. Visitors search by name, filter by category and style, pick dates on a calendar to see availability and price, save favourites, collect items in an order and send a request by email. Black-and-white theatre branding.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm public-service shop. IDEA: store-room catalogue card + box-office receipt.
-   PICTURE: big item photo beside a calendar receipt. COLOUR/TYPE: theatre brand is strictly black/white.
-   LAYOUT: header, catalogue strip, item | order. Pricing details live on kainodara.html. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#0b0b0b,#f2f2f2);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#d6d6d6,#333);--soft:light-dark(#f3f3f3,#181818);--pic:light-dark(#e9e9e9,#1d1d1d);--inv:light-dark(#0b0b0b,#f2f2f2);--invt:light-dark(#fff,#0b0b0b)}
+/* VOICE: friendly public-service shop, confident and plain.
+   IDEA: the theatre's store-room opened like a marketplace shelf.
+   PICTURE: a grid of item cards with photos; big search up top.
+   COLOUR/TYPE: theatre brand is strictly black/white; greys for structure. Inter Tight + Inter.
+   LAYOUT: header, search hero, sticky toolbar, card grid, how-it-works, footer; dialogs for item, dates, order. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#0b0b0b,#f2f2f2);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#d9d9d9,#333);--soft:light-dark(#f3f3f3,#181818);--pic:light-dark(#ececec,#1d1d1d);--inv:light-dark(#0b0b0b,#f2f2f2);--invt:light-dark(#fff,#0b0b0b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
 .band{padding:clamp(18px,3vw,36px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-.num{font-variant-numeric:tabular-nums;white-space:nowrap}button,input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.note{font-size:13px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--inv);color:var(--invt)}.btn[disabled]{opacity:.4;cursor:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{border-bottom:2px solid var(--ink);padding-block:14px}
-.top .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.logo{width:58px;height:58px;display:block}
+.top{border-bottom:2px solid var(--ink);padding-block:12px}
+.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{width:54px;height:54px;display:block}
 :root[data-theme=dark] .logo{filter:invert(1)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:invert(1)}}
-.top h1{font-size:clamp(22px,3vw,32px);font-weight:800}
-.top p{margin:2px 0 0;color:var(--mut);font-size:15px}
-.navr{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.btn2{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
-.btn2:hover{background:var(--inv);color:var(--invt)}
-.beta{font-size:12px;color:var(--mut)}
+.brand b{font-family:"Inter Tight",sans-serif;font-size:20px;display:block;line-height:1.1}
+.brand span{font-size:13px;color:var(--mut)}
+.navr{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.navr a,.navr button{min-height:42px;font-size:15px}
+.cnt{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--invt);color:var(--inv);font-size:13px}
+.btn:not(.pri) .cnt{background:var(--inv);color:var(--invt)}
+@media(max-width:600px){.top .wrap{flex-wrap:nowrap;gap:10px}.navr .k,.brand span{display:none}.logo{width:42px;height:42px}.brand b{font-size:15px}.navr{flex-wrap:nowrap;flex:none}.navr .btn{padding:0 10px;flex:none}.brand{flex:1}.brand b{font-size:14px}}
+#favBtn[aria-pressed=true]{background:var(--inv);color:var(--invt)}#favBtn[aria-pressed=true] .cnt{background:var(--invt);color:var(--inv)}
 </style>
 <header class="band top"><div class="wrap">
   <img class="logo" alt="Alytaus miesto teatras" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOEAAADhCAMAAAAJbSJIAAAAqFBMVEX///8AAAAhHyAkHiD+/v4jHyD7+/v08vMgICAmHSDi4eJvbW4XFRZDQEEfHR4jISK1tLQfGBqYmJja2toaExXq6uonISNnZmcMBgj29va8vLyenp4UDxALAAB1dXUdFhiDg4PMzMwqKSpTUlKKiooOCgzS0tKrq6t8fHycmps4ODiIiIhFRUUzMzOUkpNiYmJZWVlRTU40LjATBApBOz0cDBPHw8UrLCvXLvaTAAAZCElEQVR4nO1di3ajPJKWQAjiEOEbxNj4kgt2kk6cdKfX/f5vtlUlAQIT251/9uzOrL6Z078RQtKna6lUqjDm4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg8J8PKYSgH0JIOxweTbg0P3RkfFN9UodgLCFaL6yUpBVaJ5a3ouovJRP1I/3L7Ej4yLCQGLlV1pOA8teRpWBWyXNZlalm2CRcUZEyrwolheyhV7ES1c8mX6v0Jl1hiiBkbn1a/6w+FpTvxRSlvNuPCYvcYtiEL5jdhgsK21f0oR52+usJ5D8f9yJsGIo7E7ZnLYb5sw5NdYfITT7j3Ioj0vHz40uUvP4Y73Jml/U0RKp4OUPwO7tTSHbLdbDdJ2XCSwCfMFPrMuQlL4uSDyFkTC91ag0w3aqQLJ4VsyUGhtLuaAM+g88wXZ1P6C1nOp/m0/kLZBQrtZ5+8p8HyeRlPVWwO+4TsmLX7me3Uwz2uBVZih2PPM9T8UT3EplvYpXA8wdmOC4jgBcEvg1+qD+nzK6urnx/+tRqhQEP/Cs/qhiyUOlPq2cmJzdcQc5ecIWY8o8wlxc1o2DDZUYEs4zn1ieil6EUq5gY3pqgIQeCSVRuZX4Jw10RGIYP4q8Yhi9xkhBDopj503hyUTcVIr8ZAT1MLuB3VsP3MYSOKFOoSuDEU0GT7HuMBLGPwoNhmGiGWQ/DjzjIkGEQ8FCwJrfTDGHmuY0xW8jKS3QvyOKX8IKOCnnOOZYkgH+C5U40k00vQyQJlQk5zXYwVcBEWmC9JjCqMLE9jxHTwBCcTqfr6YgfqvUIqscL/BG2YVDsrBnsNEOoywF10cQrOeAzyzAFqLnziwbEWHwiwzUyVG+5PMcQM6PK5BNoQ/YQ40PxAytT5IePW8T7WjffK/5+/3jMDRXJfsbQvtkIyxffSHFhG0IFjXkEFFU5xufhNMNeAP3o/ECEWlUqSJJycz/yA5/vmmnzyzZkb8Qq/oD16cAhI2BLHOoCy08ore9DM5vnajEUr2voLdOnIgmgm9qNeJoh1WTgB0BQ4pr8zAuYvks+P9+GsL7xJIlUlN9iktPrZr34kqGcxB7UZwSdJJ1ih0vKVUv2YPnSx6G2XHSqkx04RufzPwrKC7PppQwFu1EwfP3yGYe7DOX4EfADOsdXQkaTqXiBARzF7+yxpBRTqzxf9FLJ9hy7qXodLApkol47OX3BkIUFtm2xgQkYJ6MyvLwNnwpKcrRIUbYJq4xkn5TYLu9kCQM4KqEstCpOm9b4kiF0kxcc9VG8LDFbn89Zuyr7GeLKm8E0v5yLkCtgGG+aAp5pQwGfwugNkln8OMCFFCdyKfvl4DY2hUoSmgqfpjBE1i91a3zVS7Gf7jhUSxQFuLb5o5+yU5W9DHFSm2E4H0i2ioMgi/iFDGl682l28VSx/ni/vcMFJL9IprlFiSRSDFcN3x9he5xlKORWM/SIIayF+UUMZTzyoQ0Lhp0OlqeIM3YZQxh7e2rDwMuy0XpU8Ncfh/QCqU2wEGSwyCs2UMETnijoQkNRC/BfM4RRCyMxIglDqbQ73L9gmKLEhus/Vif00mQ5rMfEmTZkOPiDBCa4gBYipUquJt0N3zFBzAmX0dkWf7/BuoGzqVkSv2aIMd4iRTJUkhTbo0Wpl6EUwyWKW9U6ChSDILyMIa617O4Pj2FkEEOo3WQEIti5jirEBwp76o0qY1/CBBfQRuA8wz2/x0XRi+K3Y9Gpn2EOi+HV1ehXjpktlij18JBdyhDEp/Dug/PlsoC1FBkGo3h7pg2loCZU5S5FTGBjkuGiepYhVsjjjARh9dKTS38vPYB4eHX1OcS8BsMCCAbFAqsHc5tQD7YYeqO25K0LNRjOh9fLUulpbrY/I9NIMS6hjAlwxG1cjDOHUh9ma3qKIQAnGxgW5Q92vIfpXy0+FEnMoxI2fjGuFtBLZ6lhOOgyjDt7i6bUcrJ/i0m8h2X8TBvmb7TjApIKgJsCn7YJgp1lKBj3cCTyrTzebPcyDM2uwg9wHla4wwo8kLv0x6nppdU2JKX9QA9DXCQEbFGwDeOHc3Lp8xIGHkxQEFn/H2cC9UsvicAQd4KB4payql4tJUgIAQqXk55MjhlCTz5wr9k46pUU5JtrkzJUNr4rnhit49Cm+FoleqDK7eMeASMC+EGMLccOF7+eFtqgGXxdpSZXn3bPILnRyDIMQaxuV6H+VmgZqK8b9TGUIn2hyVdndaVzwrmmWg72JWw6YKbdAYdcTH5Ta6sXplV5ez77/Pyc8gXLadJ5pCEF2/AzYlvFMCB4mqI/e2YthuVjgz37HkOBomjiVVn5NT7npgqwm4I8kHH86ODDtAsNXW40Q9zD4Dj1+RPF/sET7KXFSYa49VnSRrLgNWgqmH6wXDQMgWIDPmDfbMO5ZmhlRgOtuNYKQ5FDr4fijALa45Kewke6mmHKQRqBoCCmT0vY6sPaT7unrxnm4n1Kov6PPM0RYZjfY0UFSxJSaoYaupm/z/A9RvGg3EM2GtslJVCEqP4ClmmWUbthXljTIyC4Mz0Gui0fabnU83HG8HDp/1zl8hRDGdIE7a/TSoiRbEOcZySbdhj6el79JkOB8wyICCDQGEj2a0QD8Q47mshztqsHjZkQZj/NngXeyt09aXc83cNxxV//zk8yFAz3vpn/uSelu54tx6igSNQ9aZWBIQitkT10vHJQVRDjJLVhkY/SDjlVCAzoGgvoWBHqHFnNcLdU0NnUi5DmUGDPIU2IBbyBTcGtnRzt62ewqtFbZFjw2xNadl3EP3o4DK1VM3zTYSlFuObHSKvZnZmAQQ/DnFdJ17g1ses6hz6kdNhWGE2+DPcwCMt4up4uOb/eSmv3BxzDHZauGE2nM/jvZpKf2VvIfICYDCx9kMjhGcNCOhlIB0eYVKuFlCYg76lGYd6FzYlIOjGxWbOyVikY/R4eSwwGd4/vDx+b4WDAWg2ECyEUaLJbPXxcjw/wWp5TYTSHLRZDUYkzrDl76VRM/VU7oC/tVhN0srVfVidAHeFItJ/brwW7ZH/v4ODg4ODg0CzWjXQk+u0y7OC2RUqv3NRZqmsjCpBrJD12luqvV27bTMGIOPlkMqgSPa8RfiK58L3ZRqKar0fchKR2RtRsF0ey9x7ZdcvaDHHTvoirt6v0SP0Y9iQC2LNWJYOY91K/W5DUdvb4UOERfDJrBGSBJwqkNW2rzGGfsSZVc8zawiL7sHZYWsUX8TnrtuEwKSO9m468Ui26dZ/yRCmvjQSPi+xaZoMNahGxxImnivvHS7T6qJODL+K0kmHxyDNSyDBsFRL1bhkp09vBqLumLBGo5k/oeJC14sh0w1GRVxVd8detaEmZwLBKJGkSK21FlmTDtyVtwr3EpPIRyrPHh6biytuqZXLJ6bwFGbaKaTSLXYYCz2atNvSqNmwAm5EnTvYLDWLc9rYY2m+r1PiiyR62MrAz1AyrmorL8yMxptN/FVWmBAKG2/cYxgUgjuNiOo07DOUijohhjIoeXafxRvwNQ8hoAN1caz0gEa0hS9CG5yxDzWf6oU3F5DbTm/m/YEjjM15ZeNy2Zqn8Dc/voqhcjcfjR+XdQ6aKtBkWQwMoC+7fzdO4zkeKIWmMYQg87vfPr6WHhhU+zGlnKMb6DFBrW3CfeP2pjSj+lmFbLd6epEIaZF68oscDpzOH5a5lYLa9I8xpsAfqoB8rjQk2IUeFObyids0ftRar3PQcKfQyzKbvVLBtkX2TYXXkTKfPLQNAEWrjlNlEr4sfun1shqJSM6RUcFXmVfL1Ye0BGGZXfvGsNcLyg4oTv3eX3q8Y+irYYu5PRaV0/1uGeW1eKkRHKAjR1ifxtNUU/G9AB12h3YZVMTXDoOzOkII9krEYmgBowzRtixeV4aUMg5hPcLEPvsvQ6iydCQ56Ka26Sq3u7IOPPmiGHj9muNIMf4VSK100Q4/fsdMMlWF4FQR8KOWNdwHDVnDNcGIpq9qGGYIYQiNGBX+aDPrUqx2GAT+ePp4KLOb6QRhVlmaY2Nq8OkO7hlWU6LNqPH/ZLnhSrzUdhoxdx/RSdYLZAyUQ8QZxN8qipEU6IZX+8nWXfimHpjPKJD5muInJxui9et7yhIzAaobCkjzF87XBCmJVwlKSPChVM/Ti2+s2Xiii8jrB17+60panup8+xU26sKZ98oduIhXezeJ6u+q+QdNLWEru65hkqOipn+b5djVpVHaCF7GBShpSSWwRhKcOlKmHdmgRe9ZHX3xa3Fu1kARBAlJBH0BkSGjaTeLi6CU0BtrCratPjehWf8vHjapZ8Ca7dtFaLdFpGC/6Ivw8EnXq8SKYygeJu+lz7QizRkyXsn+r8u+ORdOGUoT/i6BTvG9/euLb8/uMf3f8h9NzcHBwcHD4O4jKQOA/DJPc2j0V54W8f0Ps7L0FaS99G+3bdP/z+Ffnl2WfjXUSMFQa6ytj0KrUvdKmf0FSbYOVitXIgl9tU2I7HC1AMbST4XrUxbq6qmeUe9lIVbAjmY0R5N3KHPZMiSJDMhWbEKM2gJgYslbLcXOUxn683BgYhjc38T0xhN3pzR+lzbdvWvhd7WJvOtD1ETTwg9/dOIj1zCelvFEMZRjptRvpt1Zmq6M3r1AqYlgFvNB2NlFv1Zevg1r3aG8yrnx91ZG9mjbkG/ZcJif0NF535vrQ4daAKHsvWae7JefL6cgwnD71RprpbtKrpwGGXT2N1xybiX4bsDX1TJ7CB8Rw9J6yZ9IG8VC0YOwUUZtoQ5pzi9n80IBJcQSs2sPd7vaFx3gn5OqK7kpVtldVpJSUx2p2lADp2q6uRg/M3HXakqICdW1fOQHQiAPDkL2M9HWWvMWwjthhWIdXDG19qfjiQIii5PP3OMEbTKPXHvPeFsMm85qh/4taqmbo4S3S0xphTzMUAm/pZP69zMX3GOa2yrufIV02kyJMfBoQxaUMrTb0+aTFUPHBifZDaL0OtmFa8pLTsdjzDA95/vJ0DRjq7oOK+7x9UG/OwYf6aEOy15hmk36GtJQc67zlcEYMZztUCcuc7Us8qlQ35+6QxoYhVu98t9viLaLFtxi2y9Mq+y2dEitvp0uzKKl/9ZrZp0ZXf6zVn2Afg2lxSmdPclNGURLQ3YUz5xZVG0q64UzT7LcYFuPxM7l9eIb/LFpng+yO7I5hVngcAp65Xshmd+IvGErxVGT6jvsOEllxfRyB09WFDC18i2FgOYoo8Qpj63TNqDbJCF+34NHN4dMM8boGWbLD4o2LToE3u7zMx2twp/j9KxlaApnXZpiHq0J1FONJfNM7CZ5oQ/njV8eSHe/ryHMGJyo6ZggzDSTSxzDA25T9DG2RrcNQwLQwayn/VRKTj5GvGB7PNHQ+veEjrD+TSRSNignOaucYogzMU1vbOC7x0B1WC6v9BdntEzr2NOIBT+giW5I+tqdh26iIEpJM9QWE373n71IOaFOAt5KP+eMl0tirssr82dW5y4cIY63fOkjd67D2zVchVkYmO7IY6tnIDLs2UTlIXc3r6bbfhhwdwRBibJluR8VVYtUkUi7C/LxvE5GiOjwNW7YtYYqhad4KlCKnuCHZIVnh8li9nqZ5164NigLZpNv5fEv5dSNUDGWamkyOXmOHzCUkMjnMDxgLKIeXuxlycHBwcHD4/4qT5uNfvGt90xvnL8+ae7ISPb/q7G1J8mxWIJbjVusYYS7oGnTPq5afDZEPTAKTRsIXvUnuUqHPE3ZWlrvhQLKjzYGQaRVB2NIk6g/yXEx2w8XmabwbHsgO8GSNSjboV4+Pyei41wj/0LFuN8E/m2L2mrKUfEdlrw3+KzykjeVlzWRRvR2IDkPyc4iXTPFc4jY959gEHRNFx8bHEXn+MJeA7XDccBxsqZtNuDEq543zO9lrz0w+yAS55LP2UF4Uc7VtO4iEn6/a9CuYPbduVEo0Mo0VGbkr+E/J90yc6avbPoae9ogmaLvUoYi2jk2ObDMzhknFj3rQiK8ZMtZiqJNU8U5avj+hpSboMoNuVmf2HhUiPRbWLhNiFNfpGVP2v2IYdRkKY0iI5wyojxTfYhjdoyaiYYhWvF6gT25appXYe5OGIUbIZm+D03v8updqC/9Em641DHX7WKgdj2Cdonsi8mMI/WY5r+8HV2kaKlEPw4QUNrxAvwjJfRyl9XjD2YRXjiWzWetGCVvFeLk9oQvg2j1PBuP7xAYKlTsahb7oX+1RF7p7o2ImC+KnTYNxXqeHlV3SkRA6YhnFwlRmNdMU1d2Lek9MDGeYVfk8QTxx3zhoqduQ3DphyyrU/I9umLWTzGFewFF4f4CN5qt2dxB/nNLoQ3VNNBaf5MbwY6AfaUNcqZ6KVh01kxcky/GaS/yTbgLxrZm5pUnzR0EM+YGetqGwGC7n1FpybrwyLGo7b4aXkqIoUTdT0nBvRTOdohfRCI+MSOu841O62rE9ybAq7nxJDI1DUkHuLw3DoAwtE/W89hlM1vPouIdPiAn6M6SiVBkuSs0wFabD2AypRaGcD+QoCTJuxqHW1JTDB9Id/rRu0I1LusHEyeJfDIyZbnpGq6/LWjNsH1QgQzWzzqBa1n9iiBNNUrI35WF36Xjdqxm28tIMuWHInmekoXytGaI3VOyjb+wRh07ALYY7jorzBF3+5paXg3/KMJi1e6mlBr1BDWFxC3WrMp/UY3/JMDdZxO9NG7JXUt29wlqLPlj5XVOkCTkwvfd+Dg+6s9THchcw5Hg828vQH602TzUOzZTHyCWsekvxRCFAHWlbubSY0Yx+iqF2aOYHZGOgTxJZ6kXoN/QJZs4pVntmXct4j5MgSdBBzc3m6TnUTr17jgZ6MKfbXNPblghBDNHdr7VYPNbzmmQv6Eh2+sBEiOfH2fpnuzYXn3oW6WNonKdpT58qobmU8pRs/0mDf4KLNX1fuzgV1XUXqM/Rf/3X59XTNmS2sPBthvVtOBj/lXc0VPvhOS55MZL66LFz82Ex+5phMKMVZGlMIypfWoJ83mQ09UjybuajhUUlSsg8LgMyBdDOoIvlaJ6f1eqfZxgERjKLbIaC3RTkPg/m3VzS+ltsWjeHTzJMyNjFmEnEYd1MYrBEhrMNTkMPeMtr9Ga5vmc7tOaH+SbQRiSKnz97uoChasD3lcsfGeJduavpCvtJ/r72syxIUtsP/EmGXuVGiE7LGht7oaWMZYr5QD/P0BVY1RHRIf3g/YVDv1a+r09p1Ev6Txlmwa/7GuqxYijmS2KoDSomM5p1H9mlbVj55L7KRvfjZq6AegNO/tTY/nAjuRlP+7Q/ZPnwz5+EPHaRsyje9XL71wz9wpbvKyFBsD2O+qvRq75S+YuWtTdbzj/JEOXST+0aLkTXp1W+Q5pc19era0j0eoRtCEujNOtCfT1dToYZH9GFWXXLLsEphrOwZzYW4ifZqfijKUGfOfH8QoazxWCQwpKOv0dpIybJ31ckqOpEp7q10e2gZf0gyUBPouyTBDATxxf4u/4GQ7zvSAxbsHceJxniTkTeLckfLd/ZzpIbN+6+mciTeKWdDYQ7gh6WaHbAE9+PFB/8Q4ZXhcVQaDkYbT/0SpK1GE5XVmWcYkh3LdEVPEgt6j6t1/QDzaTmKDKofLehV3JU8eD6suRvB6YH5B36Wo6iOPxHDNG8o31bUlJueYKbm24bZnZ9nmGIOWjvbDiV6Npj17Sk19Wme2mCu0QhdLdEN+z6AuMdT9DaBCS+f9pLR7YZ3h+6sSnZjxJdV/rrzwp6JH4umpPdswyF1OKwinKzKWE6lSbVzxEyTG7IUgdvhKMYl61/I95giwXCIjoluJShN21NS1CjcYADZWQviHfYR3OGO/XAL66fzd822V+jl9CgsBy6L2YkfXQZlkHThjjsgsQzzsAlQ6MgEP9eq1TH418qQueIB7LPmUdKt+9oTdaXsOJkcXLulmzDEHr0EUOva+dKehohB+TkNn6t04a5lSwU+bjWYC7IytDruPYHhn7Vhjn66fVIU4en1RJEoyRrz1ewbYF2+3wkRY7czzqjgkTFi1f8foYdaIbsKU5QLfVY3btHN/QFKmDilTzLEJPRvTQP6U6nUrSpEegbQwWjF1FpLnAjj2MPJSf6E0HXfN0qzojvxGVy6ZD+KAV/t8NQ+Vp0gfUL4/BPWcRFzLf1H/gReC8VwsqXqnBszAt0JMFTeypme0pTu/GVeHcc743G+vrnBt/FKBlWgpNMTSJb0lFLeXiF2DA4E6XiYsrfJ+yyG3lye0uSybgVyMarI9xSVvk1Pby3Ku9JR8irP69zpyPdWh5WcCxR6HXl9iPUGUPO0A8f9Qe1HwWkqF9fk/9tnG1zePoAoY2/gdyzC9lF/Jj1VynssF5Nq15udQxm/02aKnbNsAmwGNYZGVGzltRl865RI7T/5pOWbHSS5uLBka+irxkeqwPIjPIYtB7qV+0rm1X0SnCtP5ftVE1etTecOlL1r2wLGDos1zalekdfqbbEGd+eDg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4O/wfw3/VtEzdgNziNAAAAAElFTkSuQmCC">
-  <div><h1>Rekvizito ir kostiumų nuoma</h1><p>Išsirinkite daiktą, pažymėkite datas kalendoriuje ir iškart matysite kainą</p></div>
-  <div class="navr"><span class="beta">Beta versija</span><a class="btn2" href="kainodara.html">Kainodara</a></div>
+  <div class="brand"><b>Rekvizito ir kostiumų nuoma</b><span>Alytaus miesto teatras · beta</span></div>
+  <nav class="navr"><a class="btn k" href="kainodara.html">Kainodara</a><button class="btn" id="favBtn" aria-pressed="false" aria-label="Rodyti įsimintus daiktus">♡ <span class="cnt" id="favN">0</span></button><button class="btn pri" id="cartBtn">Užsakymas <span class="cnt" id="cartN">0</span></button></nav>
 </div></header>
 
 <style>
-.cat .head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.cat h2{font-size:22px}
-.filters{display:flex;gap:6px;flex-wrap:wrap}
-.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.srch{position:relative;flex:1 1 240px;max-width:340px}
-.srch input{width:100%;min-height:42px;font-size:16px;border:1.5px solid var(--ink);background:var(--bg);padding:6px 12px 6px 38px}
-.srch::before{content:"";position:absolute;left:13px;top:50%;width:11px;height:11px;margin-top:-8px;border:2px solid var(--mut);border-radius:50%}
-.srch::after{content:"";position:absolute;left:25px;top:50%;width:7px;height:2px;margin-top:5px;background:var(--mut);transform:rotate(45deg)}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.none{padding:24px 0;color:var(--mut)}
-.chip{border:1.5px solid var(--line);background:none;padding:6px 12px;min-height:40px;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--inv);color:var(--invt);border-color:var(--inv)}
-.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
-.card{flex:0 0 190px;scroll-snap-align:start;border:1.5px solid var(--line);background:none;padding:0;text-align:left;cursor:pointer}
-.card[aria-current=true]{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
-.card .ph{height:130px;background:var(--pic);overflow:hidden}
-.card .ph svg,.card .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.card .t{padding:8px 10px 10px}.card b{display:block;font-size:14px;line-height:1.3}
-.card span{font-size:14px;font-weight:600}
+.hero{background:var(--inv);color:var(--invt);padding-block:clamp(26px,5vw,56px)}
+.hero h1{font-size:clamp(30px,4.6vw,50px);font-weight:800;max-width:18ch}
+.hero p{margin:10px 0 20px;max-width:56ch;opacity:.85}
+.sbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;max-width:760px}
+@media(max-width:560px){.sbar{grid-template-columns:minmax(0,1fr)}}
+.sbar label{position:relative}
+.sbar input{width:100%;min-height:54px;font-size:17px;border:0;padding:0 16px 0 46px;background:var(--bg);color:var(--ink)}
+.sbar label::before{content:"";position:absolute;left:17px;top:50%;width:13px;height:13px;margin-top:-9px;border:2px solid var(--mut);border-radius:50%}
+.sbar label::after{content:"";position:absolute;left:31px;top:50%;width:8px;height:2px;margin-top:6px;background:var(--mut);transform:rotate(45deg)}
+.dbtn{min-height:54px;border:1.5px solid var(--invt);background:none;color:var(--invt);padding:0 18px;font-weight:600;cursor:pointer;text-align:left}
+.dbtn small{display:block;font-weight:400;font-size:12px;opacity:.75}
 </style>
-<section class="band cat" style="padding-bottom:6px"><div class="wrap">
-  <div class="head"><div><h2>Katalogas</h2><div class="note">Daiktai, nuotraukos ir kainos yra pavyzdiniai.</div></div><div class="tools"><label class="srch"><span class="vh">Ieškoti pagal pavadinimą</span><input type="search" id="q" placeholder="Ieškoti, pvz., kėdė" autocomplete="off"></label><div class="filters" id="filters"></div></div></div>
-  <div class="strip" id="strip"></div>
+<section class="band hero"><div class="wrap">
+  <h1>Teatro rekvizitas, kostiumai ir dekoracijos jūsų renginiui</h1>
+  <p>Raskite, pasirinkite datas ir iškart matykite kainą. Užklausą išsiųsite per minutę.</p>
+  <div class="sbar">
+    <label><span class="vh">Ieškoti pagal pavadinimą</span><input type="search" id="q" placeholder="Ieškoti, pvz., kėdė, suknelė, karūna" autocomplete="off"></label>
+    <button class="dbtn" id="dateBtn"><small>Kada reikia?</small><span id="dateLbl">Pasirinkite datas</span></button>
+  </div>
 </div></section>
 
 <style>
-.main .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
-@media(max-width:880px){.main .wrap{grid-template-columns:minmax(0,1fr)}}
-.photo{aspect-ratio:4/3;background:var(--pic);position:relative;overflow:hidden}
-.photo svg,.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.up{position:absolute;right:10px;bottom:10px;background:var(--bg);border:1.5px solid var(--ink);padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:40px;display:flex;align-items:center}
-.up input{position:absolute;opacity:0;inset:0;cursor:pointer}
-.item h2{font-size:clamp(28px,3.4vw,40px);margin:18px 0 6px}
-.item .desc{color:var(--mut);margin:0 0 16px;max-width:60ch}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--line);margin-bottom:16px}
-@media(max-width:480px){.facts{grid-template-columns:minmax(0,1fr)}.facts div{border-bottom:1px solid var(--line)}}
-.facts div{padding:12px 10px 12px 0}
-.facts small{display:block;font-size:13px;color:var(--mut)}
-.facts b{font-family:"Inter Tight",sans-serif;font-size:clamp(22px,2.4vw,28px);font-weight:800}
-.facts .na{font-size:16px;font-weight:600;color:var(--mut)}
-.add{width:100%;min-height:52px;background:var(--inv);color:var(--invt);border:0;font-weight:600;font-size:17px;cursor:pointer}
-.add[disabled]{opacity:.45;cursor:default}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px}
+.bar .wrap{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1.5px solid var(--line);background:var(--bg);padding:0 12px;min-height:40px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--inv);color:var(--invt);border-color:var(--inv)}
+.chip[disabled]{opacity:.45;cursor:default}
+.bar select{min-height:40px;border:1.5px solid var(--line);background:var(--bg);padding:0 8px;font-size:15px}
+.sp{flex:1}
+@media(max-width:700px){.bar{position:static}.bar .wrap{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.sp{display:none}.bar .chip,.bar label{flex:none}}
+.res{font-size:14px;color:var(--mut);margin:16px 0 0}
 </style>
-<section class="band main"><div class="wrap">
-  <article class="item" id="item"></article>
+<div class="band bar"><div class="wrap">
+  <div id="cats" style="display:contents"></div>
+  <span class="sp"></span>
+  <button class="chip" id="fFree" aria-pressed="false">Tik laisvi</button>
+  <button class="chip" id="fSale" aria-pressed="false">Parduodami</button>
+  <label><span class="vh">Stilius</span><select id="fEp"></select></label>
+  <label><span class="vh">Rūšiuoti</span><select id="sort"><option value="rec">Rekomenduojami</option><option value="new">Naujausi</option><option value="lo">Pigiausi</option><option value="hi">Brangiausi</option></select></label>
+</div></div>
 
 <style>
-.order{border:2px solid var(--ink);padding:18px;position:sticky;top:12px}
-@media(max-width:880px){.order{position:static}}
-.order h2{font-size:24px;margin-bottom:4px}
-.cal{margin:10px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px 16px;margin-top:14px}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}}
+.card{position:relative;display:flex;flex-direction:column}
+.card .open{all:unset;cursor:pointer;display:flex;flex-direction:column;flex:1}
+.card .open:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.ph{aspect-ratio:1/1;background:var(--pic);overflow:hidden;position:relative}
+.ph svg,.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .25s}
+.card:hover .ph svg,.card:hover .ph img{transform:scale(1.04)}
+.tags{position:absolute;left:8px;top:8px;display:flex;gap:4px;flex-wrap:wrap;max-width:calc(100% - 60px)}
+.tag{background:var(--bg);color:var(--ink);font-size:12px;font-weight:600;padding:2px 7px;border:1px solid var(--ink)}
+.tag.busy{background:var(--inv);color:var(--invt)}
+.heart{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;border:0;background:var(--bg);cursor:pointer;font-size:19px;line-height:1;z-index:1}
+.heart[aria-pressed=true]{background:var(--inv);color:var(--invt)}
+.card .t{padding:9px 2px 0}
+.card .nm{font-weight:600;font-size:15px;line-height:1.3}
+.card .ep{font-size:13px;color:var(--mut)}
+.card .pr{font-family:"Inter Tight",sans-serif;font-weight:800;font-size:19px;margin-top:3px}
+.card .pr small{font-family:Inter,sans-serif;font-weight:400;font-size:13px;color:var(--mut)}
+.card .pp{font-size:13px;margin-top:2px}
+.empty{grid-column:1/-1;padding:40px 0;text-align:center;color:var(--mut)}
+</style>
+<main class="band" style="padding-top:4px"><div class="wrap">
+  <p class="res" id="res"></p>
+  <div class="grid" id="grid" aria-live="polite"><p class="empty">Kraunamas katalogas…</p></div>
+  <p class="note" style="margin-top:18px">Beta versija: daiktai, nuotraukos ir kainos yra pavyzdiniai.</p>
+</div></main>
+
+<style>
+.how{border-top:2px solid var(--ink)}
+.how h2{font-size:clamp(24px,3vw,32px);margin-bottom:18px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;counter-reset:s}
+.steps div{border-top:1px solid var(--ink);padding-top:12px;counter-increment:s}
+.steps div::before{content:counter(s);font-family:"Inter Tight",sans-serif;font-weight:800;font-size:34px;display:block;line-height:1}
+.steps b{display:block;font-size:17px;margin:6px 0 4px}
+.steps p{margin:0;color:var(--mut);font-size:15px}
+.offer{margin-top:28px;background:var(--soft);padding:20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.offer div{flex:1 1 320px}.offer b{font-size:18px;display:block}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+footer a{color:var(--ink)}
+</style>
+<section class="band how"><div class="wrap">
+  <h2>Kaip tai veikia</h2>
+  <div class="steps">
+    <div><b>Išsirinkite</b><p>Ieškokite pagal pavadinimą, pasirinkite datas ir matykite, kas tuo metu laisva.</p></div>
+    <div><b>Pateikite užklausą</b><p>Sudėkite daiktus į užsakymą ir išsiųskite užklausą. Kaina apskaičiuojama iškart.</p></div>
+    <div><b>Atsiimkite ir grąžinkite</b><p>Patvirtinsime per 1–2 darbo dienas, sudarysime sutartį ir susitarsime dėl atsiėmimo.</p></div>
+  </div>
+  <div class="offer"><div><b>Turite rekvizito ar kostiumų, kuriuos galėtumėte nuomoti?</b><span class="note" style="font-size:15px">Atsiųskite nuotraukas ir aprašymą, o mes įkelsime juos į katalogą.</span></div><a class="btn" id="offerBtn" href="#">Pasiūlyti daiktą</a></div>
+</div></section>
+<footer class="band"><div class="wrap">Alytaus miesto teatras · <a href="kainodara.html">Kainodara</a> · Kontaktai: <span id="mail"></span></div></footer>
+
+<style>
+dialog{border:0;padding:0;color:var(--ink);background:var(--bg);max-width:min(960px,94vw);width:100%;max-height:92vh}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1}
+.dh h2{font-size:22px}
+.xb{width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer;flex:none}
+.db{padding:18px}
+.iv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:720px){.iv{grid-template-columns:minmax(0,1fr)}}
+.iv .ph{aspect-ratio:4/3}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--line);margin:12px 0}
+.facts div{padding:10px 8px 10px 0}.facts small{display:block;font-size:13px;color:var(--mut)}
+.facts b{font-family:"Inter Tight",sans-serif;font-size:clamp(18px,2.2vw,22px);font-weight:800}.facts .na{font-size:15px;color:var(--mut)}
+.spec{margin:0 0 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px}
+.spec dt{color:var(--mut)}.spec dd{margin:0}
+.avail{padding:10px 12px;background:var(--soft);font-size:15px;margin-bottom:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts .pri{flex:1 1 200px}
+.ok{font-size:14px;margin-top:8px;min-height:20px;overflow-wrap:anywhere}
+</style>
+<dialog id="itemDlg" aria-labelledby="itTitle"><div class="dh"><h2 id="itTitle"></h2><button class="xb" data-close aria-label="Uždaryti">×</button></div><div class="db" id="itBody"></div></dialog>
+
+<style>
+.cal{max-width:360px;margin:0 auto}
 .calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .calh b{font-family:"Inter Tight",sans-serif;font-size:17px}
-.nav{width:40px;height:40px;border:1.5px solid var(--line);background:none;cursor:pointer;font-size:18px}
-.nav[disabled]{opacity:.3;cursor:default}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
-.grid .wd{font-size:12px;color:var(--mut);padding:4px 0}
-.d{height:40px;border:0;background:none;cursor:pointer;font-size:15px;font-variant-numeric:tabular-nums}
+.nav{width:44px;height:44px;border:1.5px solid var(--line);background:none;cursor:pointer;font-size:18px}.nav[disabled]{opacity:.3}
+.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.cg .wd{font-size:12px;color:var(--mut);padding:4px 0}
+.d{height:44px;border:0;background:none;cursor:pointer;font-size:15px;font-variant-numeric:tabular-nums}
 .d:hover:not([disabled]){outline:1.5px solid var(--ink);outline-offset:-1.5px}
-.d[disabled]{color:var(--line);cursor:default}
-.d.in{background:var(--soft)}
-.d.s,.d.e{background:var(--inv);color:var(--invt);font-weight:700}
-.range{font-size:15px;margin:8px 0 12px;padding:10px 12px;background:var(--soft)}
-.range b{font-size:17px}
-.lines{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.lines li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
-.lines small{display:block;color:var(--mut);font-size:13px}
-.x{background:none;border:0;width:36px;height:36px;cursor:pointer;font-size:20px;color:var(--mut)}
-.empty{color:var(--mut);padding:10px 0}
-.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
-.opt input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--ink);flex:none}
-.opt .r{margin-left:auto;text-align:right}.opt small{display:block;color:var(--mut);font-size:13px}
-.sub{padding:0 0 10px 32px;border-bottom:1px solid var(--line)}
-label.f{display:block;font-size:13px;color:var(--mut)}
-select{width:100%;min-height:44px;font-size:16px;border:1.5px solid var(--line);background:var(--bg);padding:6px 8px;margin-top:3px}
-.rows{margin:12px 0 0;font-size:15px}.rows div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
-.total{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);margin-top:8px;padding-top:10px}
-.total b{font-family:"Inter Tight",sans-serif;font-size:clamp(34px,4vw,44px);font-weight:800}
-.dep{font-size:14px;color:var(--mut);margin:4px 0 12px}
-.send{width:100%;min-height:52px;border:2px solid var(--ink);background:var(--bg);font-weight:600;font-size:17px;cursor:pointer}
-.how{display:block;text-align:center;margin-top:12px;font-size:14px;color:var(--ink)}
-.msg{margin-top:10px;font-size:14px;padding:10px;background:var(--soft);display:none}
-.spin{color:var(--mut)}
+.d[disabled]{color:var(--line);cursor:default}.d.in{background:var(--soft)}.d.s,.d.e{background:var(--inv);color:var(--invt);font-weight:700}
+.range{margin:12px 0;padding:10px 12px;background:var(--soft);font-size:15px;text-align:center}
+.row2{display:flex;gap:8px;justify-content:flex-end}
+#dateDlg{max-width:420px}
 </style>
-  <aside class="order" aria-label="Užsakymas">
-    <h2>Jūsų užsakymas</h2>
-    <div class="note">Kalendoriuje pažymėkite paėmimo ir grąžinimo dienas</div>
-    <div class="cal">
-      <div class="calh"><button class="nav" id="prev" aria-label="Ankstesnis mėnuo">‹</button><b id="mon"></b><button class="nav" id="next" aria-label="Kitas mėnuo">›</button></div>
-      <div class="grid" id="grid"></div>
-    </div>
-    <div class="range" id="range"></div>
-    <ul class="lines" id="lines"></ul>
-    <label class="opt"><input type="checkbox" id="ins"><span>Draudimas nuo sugadinimo<small id="insNote">Mažesnis užstatas</small></span><span class="r num" id="insV">–</span></label>
-    <label class="opt"><input type="checkbox" id="tr"><span>Pristatymas ir grąžinimas<small>Transporto tiekėjo kaina</small></span><span class="r num" id="trV">–</span></label>
-    <div class="sub" id="trBox" hidden><label class="f">Pristatymo vieta<select id="dest"></select></label></div>
-    <div class="rows" id="rows"></div>
-    <div class="total"><span>Iš viso</span><b class="num" id="tot">0,00 €</b></div>
-    <div class="dep" id="dep"></div>
-    <button class="send" id="send">Pateikti užklausą</button>
-    <div class="msg" id="msg" role="status"></div>
-    <a class="how" href="kainodara.html">Kaip apskaičiuojama kaina →</a>
-  </aside>
-</div></section>
+<dialog id="dateDlg" aria-labelledby="dtTitle"><div class="dh"><h2 id="dtTitle">Nuomos laikotarpis</h2><button class="xb" data-close aria-label="Uždaryti">×</button></div>
+<div class="db"><p class="note" style="margin:0 0 10px;text-align:center">Pažymėkite paėmimo ir grąžinimo dienas</p>
+<div class="cal"><div class="calh"><button class="nav" id="prev" aria-label="Ankstesnis mėnuo">‹</button><b id="mon"></b><button class="nav" id="next" aria-label="Kitas mėnuo">›</button></div><div class="cg" id="cg"></div></div>
+<div class="range" id="range"></div>
+<div class="row2"><button class="btn" id="dClear">Išvalyti</button><button class="btn pri" id="dOk">Patvirtinti</button></div></div></dialog>
+
+<style>
+#cartDlg{margin:0 0 0 auto;height:100vh;max-height:100vh;max-width:min(520px,100vw)}
+#cartDlg>.db{min-height:calc(100% - 69px)}
+.lines{list-style:none;margin:0;padding:0}
+.lines li{display:grid;grid-template-columns:64px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lines .mini{width:64px;height:64px;background:var(--pic);position:relative;overflow:hidden}
+.lines .mini svg,.lines .mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lines small{display:block;color:var(--mut);font-size:13px}
+.lines .warn{color:var(--ink);font-weight:600}
+.x{background:none;border:0;width:40px;height:40px;cursor:pointer;font-size:20px;color:var(--mut)}
+.per{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;background:var(--soft);margin-bottom:6px;font-size:15px}
+.per button{border:0;background:none;text-decoration:underline;cursor:pointer;font-weight:600;min-height:40px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.opt input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--ink);flex:none}
+.opt .r{margin-left:auto}.opt small{display:block;color:var(--mut);font-size:13px}
+.sub{padding:0 0 10px 32px;border-bottom:1px solid var(--line)}
+.rows{margin:12px 0 0;font-size:15px}.rows div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);margin-top:8px;padding-top:8px}
+.total b{font-family:"Inter Tight",sans-serif;font-size:36px;font-weight:800}
+.dep{font-size:14px;color:var(--mut);margin:2px 0 16px}
+.form h3{font-size:18px;margin:8px 0 8px}
+.form label{display:block;font-size:14px;margin-bottom:10px}
+.form input,.form textarea,.sub select{width:100%;min-height:44px;font-size:16px;border:1.5px solid var(--line);background:var(--bg);padding:8px 10px;margin-top:3px}
+.form textarea{min-height:80px;resize:vertical}
+.err{color:var(--ink);font-weight:600;font-size:14px;min-height:20px}
+.done{background:var(--soft);padding:14px;margin-top:10px;font-size:15px}
+.done textarea{width:100%;min-height:140px;font-size:13px;margin:8px 0;border:1px solid var(--line);background:var(--bg);padding:8px}
+</style>
+<dialog id="cartDlg" aria-labelledby="ctTitle"><div class="dh"><h2 id="ctTitle">Jūsų užsakymas</h2><button class="xb" data-close aria-label="Uždaryti">×</button></div><div class="db" id="ctBody"></div></dialog>
 
 <script>
 {
-const A=15,CLEAN=8,CAP=.5,MAXD=30;
-const INT=[[40,3],[80,5],[200,8],[500,15],[1000,25]];
-const SIZE={S:1,M:1.4,L:2};
-const DEST=[['Alytus (miestas)',8],['Druskininkai',50],['Marijampolė',60],['Kaunas',70],['Vilnius',105],['Klaipėda',290]];
 const MON=['Sausis','Vasaris','Kovas','Balandis','Gegužė','Birželis','Liepa','Rugpjūtis','Rugsėjis','Spalis','Lapkritis','Gruodis'];
 const MONG=['sausio','vasario','kovo','balandžio','gegužės','birželio','liepos','rugpjūčio','rugsėjo','spalio','lapkričio','gruodžio'];
+const INT=[[40,3],[80,5],[200,8],[500,15],[1000,25]],CAP=.5,SIZE={S:1,M:1.4,L:2};
+const DEST=[['Alytus (miestas)',8],['Druskininkai',50],['Marijampolė',60],['Kaunas',70],['Vilnius',105],['Klaipėda',290]];
 const pic={
 chair:'<rect x="0" y="0" width="400" height="300" fill="var(--pic)"/><ellipse cx="200" cy="268" rx="95" ry="10" fill="#000" opacity=".12"/><path d="M150 70h100v110h-100z" fill="none" stroke="currentColor" stroke-width="9"/><path d="M165 90h70M165 115h70M165 140h70" stroke="currentColor" stroke-width="5"/><path d="M135 180h130v18h-130z" fill="currentColor"/><path d="M148 198l-8 68M252 198l8 68M175 198l-3 56M225 198l3 56" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>',
 dress:'<rect width="400" height="300" fill="var(--pic)"/><ellipse cx="200" cy="278" rx="120" ry="9" fill="#000" opacity=".12"/><path d="M200 40v18" stroke="currentColor" stroke-width="5"/><path d="M176 58h48l10 22-14 50h-40l-14-50z" fill="currentColor"/><path d="M180 130h40l78 140H102z" fill="currentColor" opacity=".85"/><path d="M140 200c20 8 40 8 60 0s40-8 60 0M125 235c25 10 50 10 75 0s50-10 75 0" stroke="var(--pic)" stroke-width="4" fill="none"/><path d="M176 64l-30 46M224 64l30 46" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>',
@@ -165,97 +228,185 @@ column:'<rect width="400" height="300" fill="var(--pic)"/><ellipse cx="200" cy="
 wall:'<rect width="400" height="300" fill="var(--pic)"/><ellipse cx="200" cy="278" rx="160" ry="9" fill="#000" opacity=".12"/><path d="M60 40h280v230H60z" fill="none" stroke="currentColor" stroke-width="8"/><path d="M60 100h280M60 160h280M60 220h280M130 40v60M270 40v60M200 100v60M100 160v60M300 160v60M200 220v50" stroke="currentColor" stroke-width="4"/><path d="M160 180h80v90h-80z" fill="currentColor"/><path d="M60 270l-14 0M340 270l14 0" stroke="currentColor" stroke-width="8"/>',
 crown:'<rect width="400" height="300" fill="var(--pic)"/><ellipse cx="200" cy="236" rx="100" ry="10" fill="#000" opacity=".12"/><path d="M110 210l-14-110 54 50 50-80 50 80 54-50-14 110z" fill="currentColor"/><path d="M110 210h180v20H110z" fill="currentColor"/><circle cx="200" cy="175" r="12" fill="var(--pic)"/><circle cx="150" cy="185" r="8" fill="var(--pic)"/><circle cx="250" cy="185" r="8" fill="var(--pic)"/><circle cx="96" cy="96" r="9" fill="currentColor"/><circle cx="200" cy="64" r="9" fill="currentColor"/><circle cx="304" cy="96" r="9" fill="currentColor"/>',
 phono:'<rect width="400" height="300" fill="var(--pic)"/><ellipse cx="200" cy="270" rx="110" ry="9" fill="#000" opacity=".12"/><path d="M110 200h180v64H110z" fill="currentColor"/><path d="M120 196h160" stroke="currentColor" stroke-width="6"/><path d="M230 196c0-40 0-70 10-90" stroke="currentColor" stroke-width="8" fill="none"/><path d="M240 106L330 30c18 40 10 90-20 120z" fill="currentColor"/><ellipse cx="322" cy="88" rx="14" ry="58" transform="rotate(-38 322 88)" fill="var(--pic)" opacity=".5"/><circle cx="200" cy="232" r="10" fill="var(--pic)"/>'};
-const items=[
- {id:'kede',n:'Medinė kėdė „Viena“',k:'Rekvizitas',v:25,sale:30,ku:1,ks:1,s:'S',p:'chair',d:'Lenkto medžio kėdė, tinka buitinėms ir epochos scenoms.'},
- {id:'barokas',n:'Baroko suknelė',k:'Kostiumas',v:120,sale:150,ku:1.5,ks:1,s:'S',p:'dress',d:'Sukurta spektakliui, dydis 40–42. Po kiekvienos nuomos valoma.'},
- {id:'kolona',n:'Dekoratyvinė kolona',k:'Dekoracija',v:180,sale:200,ku:1,ks:1.3,s:'M',p:'column',d:'Lengva konstrukcija, 2,2 m aukščio, išardoma į dvi dalis.'},
- {id:'sienele',n:'Scenos sienelė su durimis',k:'Dekoracija',v:900,sale:950,ku:1,ks:1.6,s:'L',p:'wall',d:'4 × 3 m rėmas su veikiančiomis durimis. Montuoja teatro specialistas.'},
- {id:'karuna',n:'Karaliaus karūna',k:'Rekvizitas',v:65,sale:null,ku:2,ks:1.3,s:'S',p:'crown',d:'Rankų darbo, pagaminta teatro dirbtuvėse. Nebeatkuriama.'},
- {id:'gramofonas',n:'Senovinis gramofonas',k:'Rekvizitas',v:350,sale:null,ku:2,ks:1.6,s:'S',p:'phono',d:'Autentiškas XX a. pradžios daiktas, veikiantis. Trapus.'}];
-const photos={};
+Object.assign(pic,{
+lamp:'<rect width="400" height="300" fill="var(--pic)"/><ellipse cx="200" cy="272" rx="70" ry="8" fill="#000" opacity=".12"/><path d="M150 60h100l30 70H120z" fill="currentColor"/><path d="M200 130v120" stroke="currentColor" stroke-width="8"/><path d="M160 250h80v18h-80z" fill="currentColor"/>',
+table:'<rect width="400" height="300" fill="var(--pic)"/><ellipse cx="200" cy="268" rx="130" ry="9" fill="#000" opacity=".12"/><path d="M80 120h240v18H80z" fill="currentColor"/><path d="M100 138v125M300 138v125M130 138v110M270 138v110" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>',
+hat:'<rect width="400" height="300" fill="var(--pic)"/><ellipse cx="200" cy="242" rx="110" ry="9" fill="#000" opacity=".12"/><path d="M150 70h100v140H150z" fill="currentColor"/><path d="M150 180h100v14H150z" fill="var(--pic)"/><ellipse cx="200" cy="215" rx="100" ry="16" fill="currentColor"/>',
+mirror:'<rect width="400" height="300" fill="var(--pic)"/><ellipse cx="200" cy="272" rx="70" ry="8" fill="#000" opacity=".12"/><ellipse cx="200" cy="140" rx="80" ry="105" fill="none" stroke="currentColor" stroke-width="12"/><ellipse cx="200" cy="140" rx="64" ry="89" fill="currentColor" opacity=".15"/><path d="M175 95l30-30M175 125l50-50" stroke="currentColor" stroke-width="4" opacity=".5"/><path d="M185 245h30v20h-30z" fill="currentColor"/>',
+suitcase:'<rect width="400" height="300" fill="var(--pic)"/><ellipse cx="200" cy="262" rx="120" ry="9" fill="#000" opacity=".12"/><path d="M100 110h200v140H100z" fill="currentColor"/><path d="M170 110V85h60v25" fill="none" stroke="currentColor" stroke-width="10"/><path d="M100 150h200" stroke="var(--pic)" stroke-width="4"/><path d="M140 110v140M260 110v140" stroke="var(--pic)" stroke-width="3" opacity=".6"/>',
+coat:'<rect width="400" height="300" fill="var(--pic)"/><ellipse cx="200" cy="280" rx="90" ry="8" fill="#000" opacity=".12"/><path d="M200 40v14" stroke="currentColor" stroke-width="5"/><path d="M160 56h80l20 30 10 180h-60l-10-150-10 150h-60l10-180z" fill="currentColor"/><path d="M200 70l-20 40M200 70l20 40" stroke="var(--pic)" stroke-width="4"/><circle cx="200" cy="140" r="5" fill="var(--pic)"/><circle cx="200" cy="170" r="5" fill="var(--pic)"/>'});
+
 const $=id=>document.getElementById(id);
 const eur=x=>x.toLocaleString('lt-LT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const B=v=>{for(const[m,b]of INT) if(v<=m) return b; return Math.round(v*.025*100)/100};
-const day=it=>B(it.v)*it.ku*it.ks;
-const T=d=>Math.min(d,3)+Math.max(0,Math.min(d,7)-3)*.7+Math.max(0,d-7)*.5;
-const rent=(it,d)=>Math.min(day(it)*T(d),it.v*CAP);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[„“"]/g,'');
 const sod=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
-const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const same=(a,b)=>a&&b&&a.getTime()===b.getTime();
 const fmt=d=>`${MONG[d.getMonth()]} ${d.getDate()} d.`;
-const parW=n=>n===1?'para':(n%10>=2&&n%10<=9&&(n%100<11||n%100>19))?'paros':(n%10===1&&n%100!==11)?'para':'parų';
-function svg(it){return photos[it.id]?`<img alt="${esc(it.n)}" src="${photos[it.id]}">`:`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(it.n)}" style="color:var(--ink)">${pic[it.p]}</svg>`}
+const parW=n=>(n%10===1&&n%100!==11)?'para':(n%10>=2&&(n%100<11||n%100>19))?'paros':'parų';
+const ls={get(k,d){try{const v=localStorage.getItem('restage.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('restage.'+k,JSON.stringify(v))}catch(e){}}};
 
+let CFG={el_pastas:'',uzsakymo_mokestis:15,kostiumo_valymas:8,ilgiausia_nuoma_paru:30},items=[];
 const today=sod(new Date());
-let st=add(today,7),en=add(today,12),picking=false,view=new Date(st.getFullYear(),st.getMonth(),1);
-let sel='barokas',filt='Visi',order=['barokas','kede'];
-const days=()=>Math.max(1,Math.round((en-st)/864e5));
-$('dest').innerHTML=DEST.map((d,i)=>`<option value="${i}">${d[0]}</option>`).join('');$('dest').value='4';
+let q='',cat='Visi',ep='',sort='rec',onlyFree=false,onlySale=false,onlyFav=false;
+let cart=ls.get('cart',[]),fav=new Set(ls.get('fav',[])),opt={ins:false,tr:false,dest:4};
+let st=null,en=null;{const s=ls.get('dates',null);if(s&&pd(s[0])>=today){st=pd(s[0]);en=pd(s[1])}}
+let dst=st,den=en,picking=false,view=new Date((st||today).getFullYear(),(st||today).getMonth(),1);
 
-function renderFilters(){const ks=['Visi',...new Set(items.map(i=>i.k))];$('filters').innerHTML=ks.map(k=>`<button class="chip" aria-pressed="${k===filt}" data-f="${k}">${k}</button>`).join('')}
-const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[„“"]/g,'');
-function renderStrip(){const q=norm($('q').value.trim());const list=items.filter(i=>(filt==='Visi'||i.k===filt)&&(!q||norm(i.n).includes(q)));
- if(!list.length){$('strip').innerHTML=`<div class="none">Pagal „${esc($('q').value.trim())}“${filt!=='Visi'?' kategorijoje „'+esc(filt)+'“':''} nieko nerasta.</div>`;return}
- $('strip').innerHTML=list.map(i=>`<button class="card" data-id="${i.id}" aria-current="${i.id===sel}"><div class="ph">${svg(i)}</div><div class="t"><b>${esc(i.n)}</b><span class="num">${eur(day(i))} / parą</span></div></button>`).join('')}
-function renderItem(){const it=items.find(i=>i.id===sel),inO=order.includes(it.id);
- $('item').innerHTML=`<div class="photo">${svg(it)}<label class="up">Įkelti nuotrauką<input type="file" accept="image/*" id="file"></label></div>
- <h2>${esc(it.n)}</h2><p class="desc">${esc(it.k)} · ${esc(it.d)}</p>
- <div class="facts">
-  <div><small>Paros kaina</small><b class="num">${eur(day(it))}</b></div>
-  <div><small>Daikto vertė</small><b class="num">${eur(it.v)}</b></div>
-  <div><small>Pardavimo kaina</small>${it.sale?`<b class="num">${eur(it.sale)}</b>`:'<b class="na">Neparduodama</b>'}</div>
- </div>
- <button class="add" id="add" ${inO?'disabled':''}>${inO?'Jau užsakyme':'Pridėti į užsakymą'}</button>
- <p class="note" style="margin-top:10px">Ilgesnei nuomai paros kaina mažėja. ${it.k==='Kostiumas'?'Po nuomos kostiumas valomas ('+eur(CLEAN)+'). ':''}<a href="kainodara.html" style="color:inherit">Daugiau apie kainodarą</a></p>`;
- $('file').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{photos[it.id]=rd.result;renderAll()};rd.readAsDataURL(f)};
- $('add').onclick=()=>{order.push(it.id);renderAll()}}
+const B=v=>{for(const[m,b]of INT)if(v<=m)return b;return Math.round(v*.025*100)/100};
+const day=it=>B(it.verte)*it.ku*it.ks;
+const T=d=>Math.min(d,3)+Math.max(0,Math.min(d,7)-3)*.7+Math.max(0,d-7)*.5;
+const days=()=>st&&en?Math.max(1,Math.round((en-st)/864e5)):0;
+const rent=(it,d)=>Math.min(day(it)*T(d),it.verte*CAP);
+const busy=it=>!!(st&&en&&(it.uzimta||[]).some(([a,b])=>pd(a)<en&&addD(pd(b),1)>st));
+const byId=id=>items.find(i=>i.id===id);
+const photo=it=>it.nuotrauka?`<img src="${esc(it.nuotrauka)}" alt="${esc(it.pavadinimas)}" loading="lazy">`:`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(it.pavadinimas)}" style="color:var(--ink)">${pic[it.piesinys]||pic.chair}</svg>`;
+const save=()=>{ls.set('cart',cart);ls.set('fav',[...fav]);ls.set('dates',st?[iso(st),iso(en)]:null)};
+const cntW=n=>(n%10===1&&n%100!==11)?'daiktas':(n%10===0||(n%100>10&&n%100<20))?'daiktų':'daiktai';
 
+function renderHead(){
+ $('cartN').textContent=cart.length;$('favN').textContent=fav.size;$('favBtn').setAttribute('aria-pressed',onlyFav);
+ const d=days();$('dateLbl').textContent=st?`${fmt(st)} – ${fmt(en)} · ${d} ${parW(d)}`:'Pasirinkite datas';
+ $('fFree').disabled=!st;$('fFree').title=st?'':'Pirmiausia pasirinkite datas';
+}
+function renderBar(){
+ const cs=['Visi',...new Set(items.map(i=>i.kategorija))];
+ $('cats').innerHTML=cs.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('');
+ $('fFree').setAttribute('aria-pressed',onlyFree&&!!st);$('fSale').setAttribute('aria-pressed',onlySale);
+}
+function list(){
+ const qq=norm(q.trim());
+ let L=items.filter(i=>(cat==='Visi'||i.kategorija===cat)&&(!ep||i.epocha===ep)&&(!qq||norm(i.pavadinimas).includes(qq))&&(!onlySale||i.pardavimo_kaina)&&(!onlyFav||fav.has(i.id))&&(!(onlyFree&&st)||!busy(i)));
+ if(sort==='lo')L.sort((a,b)=>day(a)-day(b));else if(sort==='hi')L.sort((a,b)=>day(b)-day(a));else if(sort==='new')L.sort((a,b)=>b.pridetas.localeCompare(a.pridetas));
+ else if(st)L.sort((a,b)=>busy(a)-busy(b));
+ return L}
+function renderGrid(){
+ const L=list(),d=days();
+ $('res').textContent=`${onlyFav?'Įsiminti daiktai: ':'Rasta: '}${L.length} ${cntW(L.length)}`;
+ if(!L.length){$('grid').innerHTML=`<div class="empty">${onlyFav&&!fav.size?'Dar nieko neįsiminėte. Paspauskite ♡ ant patikusio daikto.':'Nieko nerasta.'}<br><button class="btn" id="reset" style="margin-top:12px">Rodyti visus daiktus</button></div>`;return}
+ $('grid').innerHTML=L.map(it=>{const b=busy(it);return `<article class="card">
+  <button class="heart" data-fav="${it.id}" aria-pressed="${fav.has(it.id)}" aria-label="Įsiminti: ${esc(it.pavadinimas)}">${fav.has(it.id)?'♥':'♡'}</button>
+  <button class="open" data-open="${it.id}"><div class="ph">${photo(it)}<div class="tags">${b?'<span class="tag busy">Užimta</span>':''}${it.pardavimo_kaina?'<span class="tag">Parduodama</span>':''}${cart.includes(it.id)?'<span class="tag">Užsakyme</span>':''}</div></div>
+  <div class="t"><div class="nm">${esc(it.pavadinimas)}</div><div class="ep">${esc(it.kategorija)} · ${esc(it.epocha)}</div>
+  <div class="pr num">${eur(day(it))} <small>/ parą</small></div>${d&&!b?`<div class="pp">Už ${d} ${parW(d)}: <b class="num">${eur(rent(it,d))}</b></div>`:''}</div></button></article>`}).join('')}
+function renderAll(){renderHead();renderBar();renderGrid();save()}
+
+/* item dialog */
+let cur=null;
+function openItem(id){const it=byId(id);if(!it)return;cur=id;
+ const d=days(),b=busy(it),inC=cart.includes(id);
+ $('itTitle').textContent=it.pavadinimas;
+ const spec=[['Kategorija',it.kategorija],['Stilius',it.epocha],['Matmenys',it.matmenys],['Dydis',it.dydis],['Savininkas',it.savininkas]].filter(r=>r[1]);
+ $('itBody').innerHTML=`<div class="iv"><div class="ph">${photo(it)}</div><div>
+  <p style="margin:0">${esc(it.aprasymas)}</p>
+  <div class="facts"><div><small>Paros kaina</small><b class="num">${eur(day(it))}</b></div><div><small>Daikto vertė</small><b class="num">${eur(it.verte)}</b></div><div><small>Pardavimo kaina</small>${it.pardavimo_kaina?`<b class="num">${eur(it.pardavimo_kaina)}</b>`:'<b class="na">Neparduodama</b>'}</div></div>
+  <dl class="spec">${spec.map(([a,v])=>`<dt>${a}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+  <div class="avail">${!st?`Pasirinkite datas ir pamatysite, ar daiktas laisvas.<br><button class="btn" data-dates style="min-height:38px;margin-top:8px">Pasirinkti datas</button>`:b?`<b>Užimta</b> ${fmt(st)} – ${fmt(en)} <button class="btn" data-dates style="min-height:38px;margin-top:8px">Keisti datas</button>`:`<b>Laisva</b> ${fmt(st)} – ${fmt(en)} · nuoma ${d} ${parW(d)}: <b class="num">${eur(rent(it,d))}</b>`}</div>
+  <div class="acts"><button class="btn pri" id="addIt" ${inC||b?'disabled':''}>${inC?'Jau užsakyme':'Pridėti į užsakymą'}</button><button class="btn" data-fav="${id}" aria-pressed="${fav.has(id)}">${fav.has(id)?'♥ Įsimintas':'♡ Įsiminti'}</button><button class="btn" id="share">Kopijuoti nuorodą</button></div>
+  <div class="ok" id="itOk" role="status"></div>
+  ${it.kategorija==='Kostiumas'?`<p class="note">Po nuomos kostiumas valomas (${eur(CFG.kostiumo_valymas)}).</p>`:''}${it.ku===2?'<p class="note">Unikalus daiktas: nuomojamas tik su draudimu.</p>':''}
+  <p class="note">Ilgesnei nuomai paros kaina mažėja. <a href="kainodara.html" style="color:inherit">Kainodara</a></p></div></div>`;
+ $('addIt').onclick=()=>{cart.push(id);renderAll();openItem(id);$('itOk').innerHTML='Pridėta į užsakymą. <button class="btn" id="goCart" style="min-height:36px;margin-left:6px">Peržiūrėti užsakymą</button>';$('goCart').onclick=()=>{$('itemDlg').close();openCart()}};
+ $('share').onclick=async()=>{const u=location.href.split('#')[0]+'#d-'+id;try{await navigator.clipboard.writeText(u);$('itOk').textContent='Nuoroda nukopijuota.'}catch(e){$('itOk').textContent=u}};
+ if(!$('itemDlg').open)$('itemDlg').showModal();
+ history.replaceState(null,'','#d-'+id)}
+$('itemDlg').addEventListener('close',()=>{cur=null;history.replaceState(null,'',location.pathname+location.search)});
+
+/* dates dialog */
 function renderCal(){
  const y=view.getFullYear(),m=view.getMonth();$('mon').textContent=`${MON[m]} ${y}`;
  $('prev').disabled=y===today.getFullYear()&&m===today.getMonth();
- const first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
- const lim=picking?add(st,MAXD):null;
+ const first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),lim=picking?addD(dst,CFG.ilgiausia_nuoma_paru):null;
  let h=['Pr','An','Tr','Kt','Pn','Št','Sk'].map(w=>`<div class="wd">${w}</div>`).join('')+'<div></div>'.repeat(first);
- for(let i=1;i<=n;i++){const d=new Date(y,m,i);const off=d<today||(picking&&(d>lim));
-  const c=[same(d,st)?'s':'',!picking&&same(d,en)?'e':'',!picking&&d>st&&d<en?'in':''].join(' ');
+ for(let i=1;i<=n;i++){const d=new Date(y,m,i),off=d<today||(picking&&d>lim);
+  const c=[same(d,dst)?'s':'',!picking&&same(d,den)?'e':'',!picking&&dst&&den&&d>dst&&d<den?'in':''].join(' ');
   h+=`<button class="d ${c}" data-t="${d.getTime()}" ${off?'disabled':''} aria-label="${fmt(d)}">${i}</button>`}
- $('grid').innerHTML=h;
- const d=days();
- $('range').innerHTML=picking?`Paėmimas: <b>${fmt(st)}</b><br><span class="note">Dabar pažymėkite grąžinimo dieną (iki ${MAXD} parų)</span>`:`<b>${fmt(st)} – ${fmt(en)}</b> · ${d} ${parW(d)}`}
-
-let api=0;
-function renderOrder(){const d=days(),its=order.map(id=>items.find(i=>i.id===id));
- $('lines').innerHTML=its.length?its.map(it=>`<li><span>${esc(it.n)}<small>${eur(day(it))} / parą</small></span><span class="num">${eur(rent(it,d))}</span><button class="x" data-rm="${it.id}" aria-label="Pašalinti ${esc(it.n)}">×</button></li>`).join(''):'<li class="empty">Užsakymas tuščias. Pasirinkite daiktą kataloge.</li>';
- const must=its.some(i=>i.ku===2);if(must)$('ins').checked=true;$('ins').disabled=must;
- $('insNote').textContent=must?'Privalomas unikaliems daiktams':'Mažesnis užstatas';
- $('trBox').hidden=!$('tr').checked;
- const N=its.reduce((a,it)=>a+rent(it,d),0),fee=its.length?A:0,cl=its.filter(i=>i.k==='Kostiumas').length*CLEAN,val=its.reduce((a,i)=>a+i.v,0);
- const id=++api,ins=$('ins').checked&&its.length,tr=$('tr').checked&&its.length;
- const D=ins?Math.max(5,Math.round(val*.003*d*100)/100):0;
- const sz=Math.max(1,...its.map(i=>SIZE[i.s]));const Tr=tr?Math.round((20+DEST[+$('dest').value][1]*.8)*sz*2):0;
- $('insV').innerHTML=ins?'<span class="spin">…</span>':'–';$('trV').innerHTML=tr?'<span class="spin">…</span>':'–';
- const draw=()=>{if(id!==api)return;if(ins)$('insV').textContent=eur(D);if(tr)$('trV').textContent=eur(Tr);
-  const R=[['Nuoma',N],['Užsakymo mokestis',fee]];if(cl)R.push(['Kostiumų valymas',cl]);if(ins)R.push(['Draudimas',D]);if(tr)R.push(['Transportas',Tr]);
-  $('rows').innerHTML=its.length?R.map(([a,b])=>`<div><span>${a}</span><span class="num">${eur(b)}</span></div>`).join(''):'';
-  $('tot').textContent=eur(N+fee+cl+D+Tr);
-  $('dep').textContent=its.length?`+ grąžinamas užstatas ${eur(Math.round(val*(ins?.15:.4)*100)/100)}`:''};
- (ins||tr)?setTimeout(draw,350):draw()}
-
-function renderAll(){renderFilters();renderStrip();renderItem();renderCal();renderOrder()}
-document.addEventListener('click',ev=>{const c=ev.target.closest('[data-id]'),f=ev.target.closest('[data-f]'),r=ev.target.closest('[data-rm]'),dd=ev.target.closest('[data-t]');
- if(c){sel=c.dataset.id;renderAll()} if(f){filt=f.dataset.f;renderAll()} if(r){order=order.filter(x=>x!==r.dataset.rm);renderAll()}
- if(dd){const d=new Date(+dd.dataset.t);
-  if(!picking){st=d;en=add(d,1);picking=true}
-  else if(d<=st){st=d;en=add(d,1)}
-  else{en=d;picking=false}
-  renderCal();if(!picking)renderOrder()}});
+ $('cg').innerHTML=h;
+ const d=dst&&den?Math.round((den-dst)/864e5):0;
+ $('range').innerHTML=!dst?'Datos nepasirinktos':picking?`Paėmimas: <b>${fmt(dst)}</b><br><span class="note">Dabar pažymėkite grąžinimo dieną (iki ${CFG.ilgiausia_nuoma_paru} parų)</span>`:`<b>${fmt(dst)} – ${fmt(den)}</b> · ${d} ${parW(d)}`;
+ $('dOk').disabled=picking}
+function openDates(){dst=st;den=en;picking=false;view=new Date((st||today).getFullYear(),(st||today).getMonth(),1);renderCal();$('dateDlg').showModal()}
+$('cg').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;e.stopPropagation();const d=new Date(+b.dataset.t);
+ if(!picking||d<=dst){dst=d;den=null;picking=true}else{den=d;picking=false}renderCal()});
 $('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCal()};
 $('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCal()};
-$('q').addEventListener('input',renderStrip);
-['ins','tr','dest'].forEach(x=>$(x).addEventListener('change',renderOrder));
-$('send').onclick=()=>{const m=$('msg');m.style.display='block';m.textContent=order.length?'Beta versija: užklausa nesiunčiama. Tikroje platformoje čia būtų patvirtinimas ir sutarties forma.':'Pirmiausia pridėkite bent vieną daiktą.'};
-renderAll();
+$('dClear').onclick=()=>{dst=den=null;picking=false;renderCal()};
+$('dOk').onclick=()=>{st=dst;en=den;if(!st)onlyFree=false;$('dateDlg').close();renderAll();if(cur)openItem(cur);if($('cartDlg').open)renderCart()};
+
+/* cart */
+let sent=null;
+function openCart(){renderCart();$('cartDlg').showModal()}
+function renderCart(){
+ const its=cart.map(byId).filter(Boolean),d=days();
+ if(!its.length){$('ctBody').innerHTML='<p>Užsakymas tuščias.</p><p class="note">Kataloge paspauskite ant daikto ir pasirinkite „Pridėti į užsakymą“.</p><button class="btn" data-close>Grįžti į katalogą</button>';return}
+ const must=its.some(i=>i.ku===2);if(must)opt.ins=true;
+ const anyBusy=its.some(busy),val=its.reduce((a,i)=>a+i.verte,0);
+ const N=d?its.reduce((a,i)=>a+rent(i,d),0):0,fee=CFG.uzsakymo_mokestis,cl=its.filter(i=>i.kategorija==='Kostiumas').length*CFG.kostiumo_valymas;
+ const D=opt.ins&&d?Math.max(5,Math.round(val*.003*d*100)/100):0;
+ const Tr=opt.tr?Math.round((20+DEST[opt.dest][1]*.8)*Math.max(...its.map(i=>SIZE[i.dydzio_klase]||1))*2):0;
+ const tot=N+fee+cl+D+Tr,dep=Math.round(val*(opt.ins?.15:.4)*100)/100;
+ $('ctBody').innerHTML=`
+ <div class="per">${st?`<span><b>${fmt(st)} – ${fmt(en)}</b> · ${d} ${parW(d)}</span>`:'<span>Datos nepasirinktos</span>'}<button data-dates>${st?'Keisti':'Pasirinkti datas'}</button></div>
+ <ul class="lines">${its.map(it=>`<li><div class="mini">${photo(it)}</div><span>${esc(it.pavadinimas)}<small class="${busy(it)?'warn':''}">${busy(it)?'Užimta šiomis datomis':eur(day(it))+' / parą'}</small></span><span class="num">${d?eur(rent(it,d)):''}</span><button class="x" data-rm="${it.id}" aria-label="Pašalinti ${esc(it.pavadinimas)}">×</button></li>`).join('')}</ul>
+ <label class="opt"><input type="checkbox" id="oIns" ${opt.ins?'checked':''} ${must?'disabled':''}><span>Draudimas nuo sugadinimo<small>${must?'Privalomas unikaliems daiktams':'Mažesnis užstatas'}</small></span><span class="r num">${opt.ins&&d?eur(D):'–'}</span></label>
+ <label class="opt"><input type="checkbox" id="oTr" ${opt.tr?'checked':''}><span>Pristatymas ir grąžinimas<small>Transporto tiekėjo kaina</small></span><span class="r num">${opt.tr?eur(Tr):'–'}</span></label>
+ ${opt.tr?`<div class="sub"><label class="note">Pristatymo vieta<select id="oDest">${DEST.map((x,i)=>`<option value="${i}" ${i==opt.dest?'selected':''}>${x[0]}</option>`).join('')}</select></label></div>`:''}
+ ${d?`<div class="rows"><div><span>Nuoma</span><span class="num">${eur(N)}</span></div><div><span>Užsakymo mokestis</span><span class="num">${eur(fee)}</span></div>${cl?`<div><span>Kostiumų valymas</span><span class="num">${eur(cl)}</span></div>`:''}${D?`<div><span>Draudimas</span><span class="num">${eur(D)}</span></div>`:''}${Tr?`<div><span>Transportas</span><span class="num">${eur(Tr)}</span></div>`:''}</div>
+ <div class="total"><span>Iš viso</span><b class="num">${eur(tot)}</b></div><div class="dep">+ grąžinamas užstatas ${eur(dep)} · PVM netaikomas</div>`:'<p class="note" style="margin:14px 0">Pasirinkite datas, kad matytumėte kainą.</p>'}
+ <form class="form" id="reqF" novalidate><h3>Užklausa</h3>
+  <label>Vardas, pavardė *<input name="vardas" required autocomplete="name"></label>
+  <label>Organizacija<input name="org" autocomplete="organization"></label>
+  <label>El. paštas *<input name="email" type="email" required autocomplete="email"></label>
+  <label>Telefonas<input name="tel" type="tel" autocomplete="tel"></label>
+  <label>Renginys ar paskirtis<textarea name="kom" placeholder="Pvz., mokyklos spektaklis, filmavimas, paroda"></textarea></label>
+  <div class="err" id="err" role="alert"></div>
+  <button class="btn pri" style="width:100%">Siųsti užklausą</button>
+ </form><div id="done"></div>`;
+ const f=$('reqF');if(sent)for(const k in sent)if(f.elements[k])f.elements[k].value=sent[k];
+ f.addEventListener('input',()=>{sent=Object.fromEntries(new FormData(f))});
+ $('oIns').onchange=e=>{opt.ins=e.target.checked;renderCart()};$('oTr').onchange=e=>{opt.tr=e.target.checked;renderCart()};
+ if($('oDest'))$('oDest').onchange=e=>{opt.dest=+e.target.value;renderCart()};
+ f.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f));sent=v;
+  const er=!st?'Pasirinkite nuomos datas.':anyBusy?'Kai kurie daiktai pasirinktomis datomis užimti: pašalinkite juos arba pakeiskite datas.':!v.vardas.trim()?'Įrašykite vardą ir pavardę.':!/^\S+@\S+\.\S+$/.test(v.email)?'Įrašykite teisingą el. pašto adresą.':'';
+  $('err').textContent=er;if(er)return;
+  const txt=`Nuomos užklausa\n\nLaikotarpis: ${iso(st)} – ${iso(en)} (${d} ${parW(d)})\n\nDaiktai:\n${its.map(i=>`- ${i.pavadinimas} (${i.id}): ${eur(rent(i,d))}`).join('\n')}\n\nDraudimas: ${opt.ins?'taip, '+eur(D):'ne'}\nTransportas: ${opt.tr?DEST[opt.dest][0]+', '+eur(Tr):'ne'}\nPreliminari suma: ${eur(tot)}\nUžstatas: ${eur(dep)}\n\nVardas: ${v.vardas}\nOrganizacija: ${v.org||'-'}\nEl. paštas: ${v.email}\nTelefonas: ${v.tel||'-'}\nRenginys: ${v.kom||'-'}`;
+  const href=`mailto:${CFG.el_pastas}?subject=${encodeURIComponent('Nuomos užklausa: '+iso(st)+' – '+iso(en))}&body=${encodeURIComponent(txt)}`;
+  $('done').innerHTML=`<div class="done"><b>Užklausa paruošta.</b> El. pašto programoje atsidarys laiškas, kurį tereikia išsiųsti. Jei neatsidarė, nukopijuokite tekstą ir išsiųskite adresu <b>${esc(CFG.el_pastas)}</b>.<textarea readonly id="txt">${esc(txt)}</textarea><button class="btn" id="cp" type="button">Kopijuoti tekstą</button> <a class="btn pri" href="${esc(href)}">Atidaryti laišką</a></div>`;
+  $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('cp').textContent='Nukopijuota'}catch(e){$('txt').select()}};
+  $('done').scrollIntoView({block:'nearest'});location.href=href};
+}
+
+/* events */
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.tagName==='DIALOG'){t.close();return}
+ const o=t.closest('[data-open]'),fv=t.closest('[data-fav]'),c=t.closest('[data-cat]'),rm=t.closest('[data-rm]'),cl=t.closest('[data-close]'),dt=t.closest('[data-dates]');
+ if(fv){const id=fv.dataset.fav;fav.has(id)?fav.delete(id):fav.add(id);renderAll();if(cur)openItem(cur);return}
+ if(o){openItem(o.dataset.open);return}
+ if(c){cat=c.dataset.cat;onlyFav=false;renderAll();return}
+ if(rm){cart=cart.filter(x=>x!==rm.dataset.rm);renderAll();renderCart();return}
+ if(dt){openDates();return}
+ if(cl){cl.closest('dialog').close();return}
+ if(t.id==='reset'){q='';$('q').value='';cat='Visi';ep='';$('fEp').value='';onlyFree=onlySale=onlyFav=false;renderAll()}});
+$('q').addEventListener('input',e=>{q=e.target.value;renderGrid()});
+$('dateBtn').onclick=openDates;
+$('cartBtn').onclick=openCart;
+$('favBtn').onclick=()=>{onlyFav=!onlyFav;renderAll();$('res').scrollIntoView({behavior:'smooth',block:'start'})};
+$('fFree').onclick=()=>{if(st){onlyFree=!onlyFree;renderAll()}};
+$('fSale').onclick=()=>{onlySale=!onlySale;renderAll()};
+$('fEp').onchange=e=>{ep=e.target.value;renderGrid()};
+$('sort').onchange=e=>{sort=e.target.value;renderGrid()};
+$('offerBtn').onclick=e=>{e.preventDefault();location.href=`mailto:${CFG.el_pastas}?subject=${encodeURIComponent('Siūlau daiktą nuomai')}&body=${encodeURIComponent('Daikto pavadinimas:\nKategorija (rekvizitas / kostiumas / dekoracija):\nAprašymas, matmenys ar dydis:\nVertė:\nAr galima ir parduoti (kaina):\nSavininkas ir kontaktai:\n\nPridėkite 2–3 nuotraukas.')}`};
+
+fetch('data/items.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+ Object.assign(CFG,j.nustatymai||{});items=j.daiktai||[];
+ cart=cart.filter(id=>byId(id));[...fav].forEach(id=>{if(!byId(id))fav.delete(id)});
+ $('mail').textContent=CFG.el_pastas;
+ $('fEp').innerHTML='<option value="">Visi stiliai</option>'+[...new Set(items.map(i=>i.epocha))].sort((a,b)=>a.localeCompare(b,'lt')).map(x=>`<option>${esc(x)}</option>`).join('');
+ renderAll();const h=location.hash.match(/^#d-(.+)$/);if(h&&byId(h[1]))openItem(h[1]);
+}).catch(()=>{$('grid').innerHTML='<p class="empty">Nepavyko įkelti katalogo. Atnaujinkite puslapį.</p>'});
 }
 </script>
 </body>

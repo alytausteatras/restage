@@ -1,0 +1,53 @@
+# Rekvizito ir kostiumų nuoma (beta)
+
+Alytaus miesto teatro rekvizito, kostiumų ir dekoracijų nuomos katalogas.
+
+Puslapis: https://alytausteatras.github.io/restage/
+
+## Failai
+
+| Failas | Kas jame |
+|---|---|
+| `index.html` | Katalogas: paieška, filtrai, kalendorius, užsakymas ir užklausa |
+| `kainodara.html` | Kainodaros aprašymas |
+| `data/items.json` | **Visi daiktai ir nustatymai.** Čia pridedami nauji daiktai |
+| `img/` | Daiktų nuotraukos |
+
+## Kaip pridėti naują daiktą
+
+1. Įkelkite nuotrauką į aplanką `img/` (**Add file → Upload files**). Rinkitės JPG arba WebP formatą, iki ~300 KB, kvadratinę arba 4:3. Failo pavadinime nenaudokite tarpų ir lietuviškų raidžių, pvz., `img/raudona-kede.jpg`.
+2. Atidarykite `data/items.json` ir paspauskite pieštuką ✏️.
+3. Nukopijuokite vieną daikto eilutę (nuo `{` iki `},`), įklijuokite ją sąrašo pabaigoje ir pakeiskite reikšmes.
+4. Paspauskite **Commit changes**. Po 1–2 minučių daiktas atsiras puslapyje.
+
+### Daikto laukai
+
+| Laukas | Paaiškinimas | Pavyzdys |
+|---|---|---|
+| `id` | Unikalus trumpas kodas be tarpų ir lietuviškų raidžių | `"raudona-kede"` |
+| `pavadinimas` | Rodomas pavadinimas | `"Raudona kėdė"` |
+| `kategorija` | `Rekvizitas`, `Kostiumas` arba `Dekoracija` | `"Rekvizitas"` |
+| `verte` | Daikto vertė eurais (pagal ją skaičiuojama kaina) | `60` |
+| `pardavimo_kaina` | Kaina eurais arba `null`, jei neparduodama | `null` |
+| `ku` | Unikalumas: `1`, `1.5` arba `2` | `1` |
+| `ks` | Tvarkymas: `1`, `1.3` arba `1.6` | `1` |
+| `dydzio_klase` | Transportui: `S` mažas, `M` vidutinis, `L` didelis | `"S"` |
+| `nuotrauka` | Kelias iki nuotraukos arba `""` | `"img/raudona-kede.jpg"` |
+| `piesinys` | Piešinys, kai nuotraukos nėra (chair, dress, column, wall, crown, phono, lamp, table, hat, mirror, suitcase, coat) | `"chair"` |
+| `aprasymas` | Trumpas aprašymas | |
+| `matmenys` | Matmenys arba `""` | `"45 × 50 × 90 cm"` |
+| `dydis` | Kostiumo dydis arba `""` | `"40–42"` |
+| `epocha` | Stilius ar epocha (rodoma filtre) | `"XIX a."` |
+| `savininkas` | Kam priklauso daiktas | `"Alytaus miesto teatras"` |
+| `pridetas` | Pridėjimo data (rūšiuojant „Naujausi“) | `"2026-12-09"` |
+| `uzimta` | Užimti laikotarpiai: `[["pradžia", "pabaiga"]]` arba `[]` | `[["2026-12-18", "2026-12-22"]]` |
+
+**Svarbu:** tekstas rašomas tarp kabučių `" "`, skaičiai be kabučių, dešimtainė dalis skiriama tašku (`1.5`). Po kiekvieno daikto, išskyrus paskutinį, dedamas kablelis. Jei padarysite klaidą, katalogas parašys „Nepavyko įkelti katalogo“. Tada atidarykite `data/items.json` → **History** ir grąžinkite ankstesnę versiją.
+
+## Nustatymai
+
+Failo `data/items.json` pradžioje, skiltyje `nustatymai`:
+
+- `el_pastas` – kur siunčiamos užklausos ir pasiūlymai;
+- `uzsakymo_mokestis`, `kostiumo_valymas` – sumos eurais;
+- `ilgiausia_nuoma_paru` – ilgiausia nuomos trukmė.
