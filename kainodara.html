@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuomos kainodara</title>
+<meta name="claude:search" content="Pricing policy page for a theatre props and costume rental service: the price formula, daily rates by item value, uniqueness and handling coefficients, discounts for longer rentals, order fee, deposits, insurance, transport and worked examples. Black-and-white reference document.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, exact policy memo. IDEA: a printed tariff sheet on the box-office wall.
+   PICTURE: the formula set large, each letter tied to its table below. COLOUR/TYPE: brand black/white, Inter Tight + Inter.
+   LAYOUT: header, formula band, section links, ruled tables, worked example. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#0b0b0b,#f2f2f2);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#d6d6d6,#333);--soft:light-dark(#f3f3f3,#181818);--inv:light-dark(#0b0b0b,#f2f2f2);--invt:light-dark(#fff,#0b0b0b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}.wrap{max-width:900px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.note{font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}html{scroll-padding-top:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:2px solid var(--ink);padding-block:14px}
+.top .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;max-width:1240px}
+.logo{width:58px;height:58px;display:block}
+:root[data-theme=dark] .logo{filter:invert(1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:invert(1)}}
+.top h1{font-size:clamp(22px,3vw,32px);font-weight:800}
+.back{margin-left:auto;display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.back:hover{background:var(--inv);color:var(--invt)}
+</style>
+<header class="band top"><div class="wrap">
+  <img class="logo" alt="Alytaus miesto teatras" src="data:image/png;base64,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">
+  <h1>Nuomos kainodara</h1>
+  <a class="back" href="index.html">← Atgal į katalogą</a>
+</div></header>
+
+<style>
+.hero{background:var(--inv);color:var(--invt)}
+.hero p{max-width:62ch;margin:0 0 14px}
+.f{font-family:"Inter Tight",sans-serif;font-weight:800;font-size:clamp(34px,7vw,64px);line-height:1;margin:10px 0 18px;letter-spacing:-.01em}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;font-size:15px}
+.legend b{display:block;font-family:"Inter Tight",sans-serif;font-size:20px}
+.legend a{color:inherit;text-decoration:none;border-top:1px solid currentColor;padding-top:6px;display:block}
+.legend a:hover span{text-decoration:underline}
+</style>
+<section class="band hero"><div class="wrap">
+  <p>Nuomos kaina apskaičiuojama pagal vieną formulę, vienodą visiems daiktams. Kiekvienas formulės dydis paaiškintas žemiau.</p>
+  <div class="f">N = B × Ku × Ks × T + A</div>
+  <div class="legend">
+    <a href="#b"><b>B</b><span>Bazinė paros kaina</span></a>
+    <a href="#ku"><b>Ku</b><span>Unikalumas</span></a>
+    <a href="#ks"><b>Ks</b><span>Tvarkymas</span></a>
+    <a href="#t"><b>T</b><span>Nuomos trukmė</span></a>
+    <a href="#a"><b>A</b><span>Užsakymo mokestis</span></a>
+  </div>
+</div></section>
+
+<style>
+.toc{display:flex;gap:6px 16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-block:12px;font-size:14px}
+.toc a{color:var(--ink);white-space:nowrap}
+section.s{border-bottom:1px solid var(--line)}
+section.s h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:8px}
+section.s p{max-width:68ch;margin:0 0 12px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 10px}
+th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:500;border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right}
+ul.l{margin:0 0 12px;padding-left:20px;max-width:68ch}ul.l li{margin-bottom:6px}
+.box{background:var(--soft);padding:14px 16px;margin:10px 0}
+.ex td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ex tr.tot td{border-top:2px solid var(--ink);font-weight:700;font-size:17px}
+@media(max-width:600px){table{font-size:14px}}
+</style>
+<div class="band" style="padding-block:0"><div class="wrap">
+<nav class="toc scroll" aria-label="Skyriai"><a href="#b">Bazinė kaina</a><a href="#ku">Unikalumas</a><a href="#ks">Tvarkymas</a><a href="#t">Trukmė</a><a href="#a">Mokestis ir lubos</a><a href="#vert">Daikto vertė</a><a href="#uz">Užstatas</a><a href="#papild">Papildomos paslaugos</a><a href="#pvz">Pavyzdys</a><a href="#kita">Kitos sąlygos</a></nav>
+<p class="note" style="margin:12px 0 0">Beta versija. Visi skaičiai pavyzdiniai, kol galutinius įkainius patvirtins savivaldybės taryba.</p>
+</div></div>
+
+<section class="band s" id="b"><div class="wrap">
+  <h2>B – bazinė paros kaina</h2>
+  <p>Priklauso nuo to, į kurį vertės intervalą patenka daiktas. Taip vienodos vertės daiktams taikoma ta pati kaina.</p>
+  <div class="scroll"><table><thead><tr><th>Daikto vertė</th><th class="n">B, € per parą</th></tr></thead><tbody id="tB"></tbody></table></div>
+</div></section>
+
+<section class="band s" id="ku"><div class="wrap">
+  <h2>Ku – unikalumo koeficientas</h2>
+  <p>Įvertina meninę vertę ir tai, ar daiktą galima atkurti. Lygį kiekvienam daiktui nustato teatro komisija.</p>
+  <div class="scroll"><table><thead><tr><th>Lygis</th><th>Kada taikoma</th><th class="n">Ku</th></tr></thead><tbody>
+    <tr><td>Įprastas</td><td>Serijinis arba lengvai atkuriamas daiktas</td><td class="n">1,0</td></tr>
+    <tr><td>Meninės vertės</td><td>Sukurtas spektakliui, autorinis scenografo ar kostiumų dailininko darbas</td><td class="n">1,5</td></tr>
+    <tr><td>Unikalus</td><td>Istorinis, rankų darbo, nebeatkuriamas daiktas</td><td class="n">2,0</td></tr>
+  </tbody></table></div>
+  <p class="note">Unikalūs daiktai nuomojami tik su draudimu ir neparduodami.</p>
+</div></section>
+
+<section class="band s" id="ks"><div class="wrap">
+  <h2>Ks – tvarkymo koeficientas</h2>
+  <p>Įvertina, kiek darbo reikia daiktą paruošti, supakuoti ir priimti atgal.</p>
+  <div class="scroll"><table><thead><tr><th>Lygis</th><th>Kada taikoma</th><th class="n">Ks</th></tr></thead><tbody>
+    <tr><td>Paprastas</td><td>Nereikia specialaus paruošimo ar pakavimo</td><td class="n">1,0</td></tr>
+    <tr><td>Sudėtingas</td><td>Reikia specialaus pakavimo, surinkimo ar patikros</td><td class="n">1,3</td></tr>
+    <tr><td>Ypač sudėtingas</td><td>Trapus, techniškai sudėtingas, reikia specialisto</td><td class="n">1,6</td></tr>
+  </tbody></table></div>
+  <p class="note">Daikto paros kaina kataloge jau apima B × Ku × Ks.</p>
+</div></section>
+
+<section class="band s" id="t"><div class="wrap">
+  <h2>T – nuomos trukmė</h2>
+  <p>Kuo ilgiau nuomojate, tuo pigesnė kiekviena kita para. Didžioji darbo dalis atliekama išduodant ir priimant daiktą, ne kasdien.</p>
+  <div class="scroll"><table><thead><tr><th>Paros</th><th class="n">Kiek mokama už parą</th></tr></thead><tbody>
+    <tr><td>1–3 para</td><td class="n">100 %</td></tr><tr><td>4–7 para</td><td class="n">70 %</td></tr><tr><td>Nuo 8 paros</td><td class="n">50 %</td></tr>
+  </tbody></table></div>
+  <div class="box">Pavyzdžiui, 10 parų nuoma kainuoja tiek pat, kiek 7,3 paros: 3 × 1,0 + 4 × 0,7 + 3 × 0,5 = 7,3.</div>
+  <p class="note">Ilgiausia nuomos trukmė – 30 parų.</p>
+</div></section>
+
+<section class="band s" id="a"><div class="wrap">
+  <h2>A – užsakymo mokestis ir kainos lubos</h2>
+  <ul class="l">
+    <li><b>Užsakymo mokestis – 15,00 €</b> vienam užsakymui, kiek daiktų jame bebūtų. Jis padengia užsakymo paruošimą, išdavimą ir priėmimą.</li>
+    <li><b>Kainos lubos:</b> vieno daikto nuoma per vieną kartą nekainuoja daugiau nei 50 % jo vertės. Užsakymo mokestis į lubas neįskaičiuojamas.</li>
+  </ul>
+</div></section>
+
+<section class="band s" id="vert"><div class="wrap">
+  <h2>Kaip nustatoma daikto vertė</h2>
+  <p>Daikto vertė naudojama nustatant paros kainą, užstatą, draudimo sumą ir žalos atlyginimą. Ji nustatoma tokia eile:</p>
+  <ul class="l">
+    <li><b>Įsigijimo vertė</b> pagal apskaitos dokumentus (ne nusidėvėjusi likutinė vertė).</li>
+    <li><b>Pagaminimo savikaina</b>, jei daiktas pagamintas teatro dirbtuvėse.</li>
+    <li><b>Komisijos nustatyta vertė</b>, jei dokumentų nėra: pagal spektaklio sąnaudų paskirstymą, etaloninius įkainius, rinkos analogus arba atkūrimo sąmatą.</li>
+  </ul>
+  <p><b>Pardavimo kaina</b> nustatoma atskirai ir nurodoma prie kiekvieno parduodamo daikto.</p>
+</div></section>
+
+<section class="band s" id="uz"><div class="wrap">
+  <h2>Užstatas ir atsakomybė</h2>
+  <div class="scroll"><table><thead><tr><th>Sąlyga</th><th>Dydis</th></tr></thead><tbody>
+    <tr><td>Užstatas be draudimo</td><td>40 % daiktų vertės</td></tr>
+    <tr><td>Užstatas su draudimu</td><td>15 % daiktų vertės</td></tr>
+    <tr><td>Sugadinimas ar praradimas</td><td>Atlyginama pagal daikto vertę arba faktines remonto išlaidas</td></tr>
+    <tr><td>Pavėluotas grąžinimas</td><td>Už kiekvieną pavėluotą parą – paros kaina × 1,5</td></tr>
+  </tbody></table></div>
+  <p class="note">Užstatas grąžinamas, kai daiktas priimamas tvarkingas. Daikto būklė fiksuojama nuotraukomis ir perdavimo-priėmimo aktu.</p>
+</div></section>
+
+<section class="band s" id="papild"><div class="wrap">
+  <h2>Papildomos paslaugos</h2>
+  <div class="scroll"><table><thead><tr><th>Paslauga</th><th>Kaina</th><th>Pastaba</th></tr></thead><tbody>
+    <tr><td>Kostiumo valymas</td><td class="num">8,00 € / vnt.</td><td>Privalomas po kiekvienos kostiumo nuomos</td></tr>
+    <tr><td>Draudimas nuo sugadinimo</td><td>Pagal draudiko pasiūlymą</td><td>Pasirenkamas; unikaliems daiktams privalomas</td></tr>
+    <tr><td>Pristatymas ir grąžinimas</td><td>Pagal transporto tiekėjo pasiūlymą</td><td>Pasirenkamas</td></tr>
+    <tr><td>Montavimas</td><td>Pagal atskirą įkainį</td><td>Didelėms dekoracijoms</td></tr>
+  </tbody></table></div>
+  <p class="note">Draudimo ir transporto kainas apskaičiuoja paslaugų tiekėjai, ir užsakyme jos rodomos atskirai.</p>
+</div></section>
+
+<section class="band s" id="pvz"><div class="wrap">
+  <h2>Pavyzdys</h2>
+  <p>Baroko suknelė (vertė 120 €, Ku 1,5, Ks 1,0) nuomojama 5 paroms.</p>
+  <div class="scroll"><table class="ex"><tbody>
+    <tr><td>Paros kaina: 8,00 € × 1,5 × 1,0</td><td>12,00 €</td></tr>
+    <tr><td>Apmokamos paros: 3 × 1,0 + 2 × 0,7</td><td>4,4</td></tr>
+    <tr><td>Nuoma: 12,00 € × 4,4 (lubos 60,00 € neviršytos)</td><td>52,80 €</td></tr>
+    <tr><td>Užsakymo mokestis</td><td>15,00 €</td></tr>
+    <tr><td>Kostiumo valymas</td><td>8,00 €</td></tr>
+    <tr class="tot"><td>Iš viso</td><td>75,80 €</td></tr>
+    <tr><td class="note">Grąžinamas užstatas be draudimo (40 % vertės)</td><td class="note">48,00 €</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<section class="band s" id="kita"><div class="wrap">
+  <h2>Kitos sąlygos</h2>
+  <ul class="l">
+    <li>Kainos nurodytos be PVM; teatras nėra PVM mokėtojas.</li>
+    <li>Nuomojami tik tie daiktai, kurie tuo metu nenaudojami teatro repertuare.</li>
+    <li>Kitų platformos dalyvių daiktų kainas nustato jų savininkai.</li>
+  </ul>
+  <p style="margin-top:18px"><a href="index.html" style="color:var(--ink);font-weight:600">← Grįžti į katalogą</a></p>
+</div></section>
+
+<script>
+{
+const INT=[[40,3],[80,5],[200,8],[500,15],[1000,25]];
+const eur=x=>x.toLocaleString('lt-LT',{minimumFractionDigits:2})+' €';
+document.getElementById('tB').innerHTML=INT.map((r,i)=>`<tr><td>${i?(INT[i-1][0]+.01).toLocaleString('lt-LT')+'–':'0–'}${r[0]} €</td><td class="n num">${eur(r[1])}</td></tr>`).join('')+'<tr><td>Daugiau nei 1000 €</td><td class="n">2,5 % vertės</td></tr>';
+}
+</script>
+</body>
+</html>
