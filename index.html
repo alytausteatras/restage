@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rekvizito ir kostiumų nuoma</title>
-<meta name="claude:search" content="Beta rental page for theatre props, costumes and stage sets. Visitors browse a catalogue, see each item's daily rental price, value and sale price, choose rental dates on a calendar and see the order total. A separate page explains the full pricing policy.">
+<meta name="claude:search" content="Beta rental page for theatre props, costumes and stage sets. Visitors browse or search a catalogue by item name, see each item's daily rental price, value and sale price, choose rental dates on a calendar and see the order total. A separate page explains the full pricing policy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -48,6 +48,13 @@ h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0;te
 .cat .head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .cat h2{font-size:22px}
 .filters{display:flex;gap:6px;flex-wrap:wrap}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.srch{position:relative;flex:1 1 240px;max-width:340px}
+.srch input{width:100%;min-height:42px;font-size:16px;border:1.5px solid var(--ink);background:var(--bg);padding:6px 12px 6px 38px}
+.srch::before{content:"";position:absolute;left:13px;top:50%;width:11px;height:11px;margin-top:-8px;border:2px solid var(--mut);border-radius:50%}
+.srch::after{content:"";position:absolute;left:25px;top:50%;width:7px;height:2px;margin-top:5px;background:var(--mut);transform:rotate(45deg)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.none{padding:24px 0;color:var(--mut)}
 .chip{border:1.5px solid var(--line);background:none;padding:6px 12px;min-height:40px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--inv);color:var(--invt);border-color:var(--inv)}
 .strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
@@ -59,7 +66,7 @@ h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0;te
 .card span{font-size:14px;font-weight:600}
 </style>
 <section class="band cat" style="padding-bottom:6px"><div class="wrap">
-  <div class="head"><div><h2>Katalogas</h2><div class="note">Daiktai, nuotraukos ir kainos yra pavyzdiniai.</div></div><div class="filters" id="filters"></div></div>
+  <div class="head"><div><h2>Katalogas</h2><div class="note">Daiktai, nuotraukos ir kainos yra pavyzdiniai.</div></div><div class="tools"><label class="srch"><span class="vh">Ieškoti pagal pavadinimą</span><input type="search" id="q" placeholder="Ieškoti, pvz., kėdė" autocomplete="off"></label><div class="filters" id="filters"></div></div></div>
   <div class="strip" id="strip"></div>
 </div></section>
 
@@ -187,7 +194,10 @@ const days=()=>Math.max(1,Math.round((en-st)/864e5));
 $('dest').innerHTML=DEST.map((d,i)=>`<option value="${i}">${d[0]}</option>`).join('');$('dest').value='4';
 
 function renderFilters(){const ks=['Visi',...new Set(items.map(i=>i.k))];$('filters').innerHTML=ks.map(k=>`<button class="chip" aria-pressed="${k===filt}" data-f="${k}">${k}</button>`).join('')}
-function renderStrip(){$('strip').innerHTML=items.filter(i=>filt==='Visi'||i.k===filt).map(i=>`<button class="card" data-id="${i.id}" aria-current="${i.id===sel}"><div class="ph">${svg(i)}</div><div class="t"><b>${esc(i.n)}</b><span class="num">${eur(day(i))} / parą</span></div></button>`).join('')}
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[„“"]/g,'');
+function renderStrip(){const q=norm($('q').value.trim());const list=items.filter(i=>(filt==='Visi'||i.k===filt)&&(!q||norm(i.n).includes(q)));
+ if(!list.length){$('strip').innerHTML=`<div class="none">Pagal „${esc($('q').value.trim())}“${filt!=='Visi'?' kategorijoje „'+esc(filt)+'“':''} nieko nerasta.</div>`;return}
+ $('strip').innerHTML=list.map(i=>`<button class="card" data-id="${i.id}" aria-current="${i.id===sel}"><div class="ph">${svg(i)}</div><div class="t"><b>${esc(i.n)}</b><span class="num">${eur(day(i))} / parą</span></div></button>`).join('')}
 function renderItem(){const it=items.find(i=>i.id===sel),inO=order.includes(it.id);
  $('item').innerHTML=`<div class="photo">${svg(it)}<label class="up">Įkelti nuotrauką<input type="file" accept="image/*" id="file"></label></div>
  <h2>${esc(it.n)}</h2><p class="desc">${esc(it.k)} · ${esc(it.d)}</p>
@@ -242,6 +252,7 @@ document.addEventListener('click',ev=>{const c=ev.target.closest('[data-id]'),f=
   renderCal();if(!picking)renderOrder()}});
 $('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCal()};
 $('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCal()};
+$('q').addEventListener('input',renderStrip);
 ['ins','tr','dest'].forEach(x=>$(x).addEventListener('change',renderOrder));
 $('send').onclick=()=>{const m=$('msg');m.style.display='block';m.textContent=order.length?'Beta versija: užklausa nesiunčiama. Tikroje platformoje čia būtų patvirtinimas ir sutarties forma.':'Pirmiausia pridėkite bent vieną daiktą.'};
 renderAll();
