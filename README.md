@@ -33,7 +33,7 @@ Puslapis: https://alytausteatras.github.io/restage/
 | `ks` | Tvarkymas: `1`, `1.3` arba `1.6` | `1` |
 | `dydzio_klase` | Transportui: `S` mažas, `M` vidutinis, `L` didelis | `"S"` |
 | `nuotrauka` | Kelias iki nuotraukos arba `""` | `"img/raudona-kede.jpg"` |
-| `piesinys` | Piešinys, kai nuotraukos nėra (chair, dress, column, wall, crown, phono, lamp, table, hat, mirror, suitcase, coat) | `"chair"` |
+| `piesinys` | Piešinys, kai nuotraukos nėra (chair, dress, column, wall, crown, phono, lamp, table, hat, mirror, suitcase, coat, horse, flowers) | `"chair"` |
 | `aprasymas` | Trumpas aprašymas | |
 | `matmenys` | Matmenys arba `""` | `"45 × 50 × 90 cm"` |
 | `dydis` | Kostiumo dydis arba `""` | `"40–42"` |
