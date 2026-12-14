@@ -213,6 +213,39 @@ dialog::backdrop{background:rgb(0 0 0/.55)}
 .done{background:var(--soft);padding:14px;margin-top:10px;font-size:15px}
 .done textarea{width:100%;min-height:140px;font-size:13px;margin:8px 0;border:1px solid var(--line);background:var(--bg);padding:8px}
 </style>
+<style>
+.who{border:0;padding:0;margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap}
+.who legend{font-size:14px;margin-bottom:4px;padding:0}
+.rad{display:flex!important;align-items:center;gap:8px;border:1.5px solid var(--line);padding:0 12px;min-height:44px;margin:0!important;cursor:pointer;flex:1 1 140px}
+.rad:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.rad input{width:18px!important;min-height:0!important;margin:0!important;accent-color:var(--ink)}
+#jur{border-left:3px solid var(--ink);padding-left:12px;margin-bottom:10px}
+#inv{position:fixed;inset:0;z-index:60;overflow:auto;background:#e9e9e9;color:#0b0b0b;color-scheme:light}
+#inv .tb{position:sticky;top:0;background:#0b0b0b;color:#fff;padding:10px max(4vw,16px);display:flex;gap:8px;flex-wrap:wrap;align-items:center;z-index:1}
+#inv .tb .btn{min-height:42px;border-color:#fff;background:#0b0b0b;color:#fff}#inv .tb .btn.pri{background:#fff;color:#0b0b0b}
+#inv .tb label{font-size:12px;display:flex;flex-direction:column;gap:2px}
+#inv .tb input,#inv .tb select{min-height:36px;font-size:15px;border:0;padding:0 8px;background:#fff;color:#0b0b0b;width:130px}
+.paper{background:#fff;width:min(210mm,100%);margin:20px auto;padding:clamp(18px,5vw,16mm);font:13px/1.5 Inter,Arial,sans-serif;box-shadow:0 2px 12px rgb(0 0 0/.15)}
+.paper .hd{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:12px}
+.paper .hd img{width:64px;height:64px}
+.paper h1{font-size:22px;letter-spacing:.02em}
+.paper .meta{text-align:right}
+.parties{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0}
+@media(max-width:560px){.parties{grid-template-columns:1fr}}
+.parties h3{font-size:12px;color:#555;font-weight:600;margin-bottom:4px;font-family:Inter,sans-serif}
+.parties p{margin:0}
+.paper table{width:100%;border-collapse:collapse;margin-top:6px}
+.paper th,.paper td{border-bottom:1px solid #bbb;padding:6px 6px 6px 0;text-align:left;vertical-align:top}
+.paper th{border-bottom:1.5px solid #000;font-size:11px;color:#444}
+.paper .r{text-align:right;white-space:nowrap}
+.paper tfoot td{border:0;padding-top:4px}.paper tfoot tr.t td{font-weight:700;font-size:15px;border-top:1.5px solid #000}
+.paper .words{margin:10px 0;font-style:italic}
+.paper .small{font-size:11px;color:#444}
+.sig{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:40px}
+.sig div{border-top:1px solid #000;padding-top:4px;font-size:11px;color:#444}
+@media print{body>*:not(#inv){display:none!important}#inv{position:static;background:#fff;overflow:visible}#inv .tb{display:none}.paper{box-shadow:none;margin:0;width:auto;padding:0}@page{size:A4;margin:15mm}}
+</style>
+<section id="inv" hidden aria-label="Sąskaita"><div class="tb"><button class="btn" id="invBack">← Grįžti</button><span id="invStaff" style="display:contents"></span><span style="flex:1"></span><button class="btn pri" id="invPrint">Atsisiųsti PDF / spausdinti</button></div><div class="paper" id="paper"></div></section>
 <dialog id="cartDlg" aria-labelledby="ctTitle"><div class="dh"><h2 id="ctTitle">Jūsų užsakymas</h2><button class="xb" data-close aria-label="Uždaryti">×</button></div><div class="db" id="ctBody"></div></dialog>
 
 <script>
@@ -358,9 +391,17 @@ function renderCart(){
  ${opt.tr?`<div class="sub"><label class="note">Pristatymo vieta<select id="oDest">${DEST.map((x,i)=>`<option value="${i}" ${i==opt.dest?'selected':''}>${x[0]}</option>`).join('')}</select></label></div>`:''}
  ${d?`<div class="rows"><div><span>Nuoma</span><span class="num">${eur(N)}</span></div><div><span>Užsakymo mokestis</span><span class="num">${eur(fee)}</span></div>${cl?`<div><span>Kostiumų valymas</span><span class="num">${eur(cl)}</span></div>`:''}${D?`<div><span>Draudimas</span><span class="num">${eur(D)}</span></div>`:''}${Tr?`<div><span>Transportas</span><span class="num">${eur(Tr)}</span></div>`:''}</div>
  <div class="total"><span>Iš viso</span><b class="num">${eur(tot)}</b></div><div class="dep">+ grąžinamas užstatas ${eur(dep)} · PVM netaikomas</div>`:'<p class="note" style="margin:14px 0">Pasirinkite datas, kad matytumėte kainą.</p>'}
+ ${STAFF?'<div class="per"><span><b>Darbuotojo režimas.</b> Patikrinkite užsakovo rekvizitus ir išrašykite sąskaitą.</span><button type="button" id="staffInv">Sąskaita</button></div>':''}
  <form class="form" id="reqF" novalidate><h3>Užklausa</h3>
-  <label>Vardas, pavardė *<input name="vardas" required autocomplete="name"></label>
-  <label>Organizacija<input name="org" autocomplete="organization"></label>
+  <fieldset class="who"><legend>Užsakovas</legend><label class="rad"><input type="radio" name="tipas" value="fiz" checked> Fizinis asmuo</label><label class="rad"><input type="radio" name="tipas" value="jur"> Juridinis asmuo</label></fieldset>
+  <div id="jur" hidden>
+   <label>Įmonės ar įstaigos pavadinimas *<input name="im_pav" autocomplete="organization"></label>
+   <label>Įmonės kodas *<input name="im_kodas" inputmode="numeric"></label>
+   <label>PVM mokėtojo kodas<input name="im_pvm"></label>
+   <label>Adresas *<input name="im_adr" autocomplete="street-address"></label>
+   <p class="note" style="margin:-4px 0 10px">Galėsite atsisiųsti išankstinę sąskaitą apmokėjimui.</p>
+  </div>
+  <label><span id="vLbl">Vardas, pavardė</span> *<input name="vardas" required autocomplete="name"></label>
   <label>El. paštas *<input name="email" type="email" required autocomplete="email"></label>
   <label>Telefonas<input name="tel" type="tel" autocomplete="tel"></label>
   <label>Renginys ar paskirtis<textarea name="kom" placeholder="Pvz., mokyklos spektaklis, filmavimas, paroda"></textarea></label>
@@ -368,18 +409,58 @@ function renderCart(){
   <button class="btn pri" style="width:100%">Siųsti užklausą</button>
  </form><div id="done"></div>`;
  const f=$('reqF');if(sent)for(const k in sent)if(f.elements[k])f.elements[k].value=sent[k];
- f.addEventListener('input',()=>{sent=Object.fromEntries(new FormData(f))});
+ const tg=()=>{const j=f.elements.tipas.value==='jur';$('jur').hidden=!j;$('vLbl').textContent=j?'Kontaktinis asmuo':'Vardas, pavardė'};tg();
+ f.addEventListener('input',()=>{sent=Object.fromEntries(new FormData(f));tg()});
  $('oIns').onchange=e=>{opt.ins=e.target.checked;renderCart()};$('oTr').onchange=e=>{opt.tr=e.target.checked;renderCart()};
+ if(STAFF)$('staffInv').onclick=()=>{const v=Object.fromEntries(new FormData(f));sent=v;if(v.tipas!=='jur'||!v.im_pav.trim()||!v.im_kodas.trim()||!v.im_adr.trim()){$('err').textContent='Sąskaitai reikia juridinio asmens pavadinimo, kodo ir adreso.';f.elements.tipas.value='jur';tg();return}if(!st){$('err').textContent='Pasirinkite nuomos datas.';return}showInv(v)};
  if($('oDest'))$('oDest').onchange=e=>{opt.dest=+e.target.value;renderCart()};
  f.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f));sent=v;
-  const er=!st?'Pasirinkite nuomos datas.':anyBusy?'Kai kurie daiktai pasirinktomis datomis užimti: pašalinkite juos arba pakeiskite datas.':!v.vardas.trim()?'Įrašykite vardą ir pavardę.':!/^\S+@\S+\.\S+$/.test(v.email)?'Įrašykite teisingą el. pašto adresą.':'';
+  const jur=v.tipas==='jur';
+  const er=!st?'Pasirinkite nuomos datas.':jur&&!v.im_pav.trim()?'Įrašykite įmonės ar įstaigos pavadinimą.':jur&&!v.im_kodas.trim()?'Įrašykite įmonės kodą.':jur&&!v.im_adr.trim()?'Įrašykite įmonės adresą.':anyBusy?'Kai kurie daiktai pasirinktomis datomis užimti: pašalinkite juos arba pakeiskite datas.':!v.vardas.trim()?'Įrašykite vardą ir pavardę.':!/^\S+@\S+\.\S+$/.test(v.email)?'Įrašykite teisingą el. pašto adresą.':'';
   $('err').textContent=er;if(er)return;
-  const txt=`Nuomos užklausa\n\nLaikotarpis: ${iso(st)} – ${iso(en)} (${d} ${parW(d)})\n\nDaiktai:\n${its.map(i=>`- ${i.pavadinimas} (${i.id}): ${eur(rent(i,d))}`).join('\n')}\n\nDraudimas: ${opt.ins?'taip, '+eur(D):'ne'}\nTransportas: ${opt.tr?DEST[opt.dest][0]+', '+eur(Tr):'ne'}\nPreliminari suma: ${eur(tot)}\nUžstatas: ${eur(dep)}\n\nVardas: ${v.vardas}\nOrganizacija: ${v.org||'-'}\nEl. paštas: ${v.email}\nTelefonas: ${v.tel||'-'}\nRenginys: ${v.kom||'-'}`;
+  const txt=`Nuomos užklausa\n\nLaikotarpis: ${iso(st)} – ${iso(en)} (${d} ${parW(d)})\n\nDaiktai:\n${its.map(i=>`- ${i.pavadinimas} (${i.id}): ${eur(rent(i,d))}`).join('\n')}\n\nDraudimas: ${opt.ins?'taip, '+eur(D):'ne'}\nTransportas: ${opt.tr?DEST[opt.dest][0]+', '+eur(Tr):'ne'}\nPreliminari suma: ${eur(tot)}\nUžstatas: ${eur(dep)}${jur?`\n\nUžsakovas (juridinis asmuo):\n${v.im_pav}\nĮmonės kodas: ${v.im_kodas}\nPVM kodas: ${v.im_pvm||'-'}\nAdresas: ${v.im_adr}`:''}\n\n${jur?'Kontaktinis asmuo':'Vardas'}: ${v.vardas}\nEl. paštas: ${v.email}\nTelefonas: ${v.tel||'-'}\nRenginys: ${v.kom||'-'}\n\nUžsakymo nuoroda (teatrui, sąskaitai išrašyti):\n${orderLink(v)}`;
   const href=`mailto:${CFG.el_pastas}?subject=${encodeURIComponent('Nuomos užklausa: '+iso(st)+' – '+iso(en))}&body=${encodeURIComponent(txt)}`;
-  $('done').innerHTML=`<div class="done"><b>Užklausa paruošta.</b> El. pašto programoje atsidarys laiškas, kurį tereikia išsiųsti. Jei neatsidarė, nukopijuokite tekstą ir išsiųskite adresu <b>${esc(CFG.el_pastas)}</b>.<textarea readonly id="txt">${esc(txt)}</textarea><button class="btn" id="cp" type="button">Kopijuoti tekstą</button> <a class="btn pri" href="${esc(href)}">Atidaryti laišką</a></div>`;
+  $('done').innerHTML=`<div class="done"><b>Užklausa paruošta.</b> El. pašto programoje atsidarys laiškas, kurį tereikia išsiųsti. Jei neatsidarė, nukopijuokite tekstą ir išsiųskite adresu <b>${esc(CFG.el_pastas)}</b>.<textarea readonly id="txt">${esc(txt)}</textarea><button class="btn" id="cp" type="button">Kopijuoti tekstą</button> <a class="btn pri" href="${esc(href)}">Atidaryti laišką</a>${jur?'<p style="margin:10px 0 0"><button class="btn pri" id="pf" type="button" style="width:100%">Išankstinė sąskaita (PDF)</button></p>':''}</div>`;
+  if(jur)$('pf').onclick=()=>showInv(v);
   $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('cp').textContent='Nukopijuota'}catch(e){$('txt').select()}};
-  $('done').scrollIntoView({block:'nearest'});location.href=href};
+  $('done').scrollIntoView({block:'nearest'});if(!STAFF)location.href=href};
 }
+
+/* invoice */
+const STAFF=new URLSearchParams(location.search).has('darbuotojas');
+const U=['','vienas','du','trys','keturi','penki','šeši','septyni','aštuoni','devyni'],TEEN=['dešimt','vienuolika','dvylika','trylika','keturiolika','penkiolika','šešiolika','septyniolika','aštuoniolika','devyniolika'],TEN=['','','dvidešimt','trisdešimt','keturiasdešimt','penkiasdešimt','šešiasdešimt','septyniasdešimt','aštuoniasdešimt','devyniasdešimt'];
+const form3=(n,word)=>{const t=n%100,o=n%10;return t>=10&&t<20||o===0?word[2]:o===1?word[0]:word[1]};
+function w3(n){const h=Math.floor(n/100),r=n%100,o=[];if(h)o.push(h===1?'šimtas':U[h]+' šimtai');if(r>=10&&r<20)o.push(TEEN[r-10]);else{if(r>=20)o.push(TEN[Math.floor(r/10)]);if(r%10)o.push(U[r%10])}return o.join(' ')}
+function words(x){const e=Math.floor(x+1e-9),c=Math.round((x-e)*100),th=Math.floor(e/1000),r=e%1000,o=[];
+ if(th)o.push(th===1?'tūkstantis':w3(th)+' '+form3(th,['tūkstantis','tūkstančiai','tūkstančių']));if(r||!e)o.push(r?w3(r):'nulis');
+ const s=o.join(' ')+' '+form3(e,['euras','eurai','eurų'])+' '+String(c).padStart(2,'0')+' ct';return s[0].toUpperCase()+s.slice(1)}
+const b64e=o=>{const b=new TextEncoder().encode(JSON.stringify(o));let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64d=t=>{const s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));return JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))))};
+function orderLink(v){const o={d:[iso(st),iso(en)],i:cart,o:opt};if(v&&v.tipas==='jur')o.b={im_pav:v.im_pav,im_kodas:v.im_kodas,im_pvm:v.im_pvm,im_adr:v.im_adr};
+ return location.origin+location.pathname+'?darbuotojas#u='+b64e(o)}
+let invV=null,invS={tipas:STAFF?'sf':'is',ser:'ANT',nr:'',data:iso(today),israse:''};
+function showInv(v){invV=v;invS.isNo=`IS-${iso(today).replace(/-/g,'')}-${String(Date.now()).slice(-4)}`;$('cartDlg').open&&$('cartDlg').close();$('inv').hidden=false;document.body.style.overflow='hidden';
+ $('invStaff').innerHTML=STAFF?`<label>Dokumentas<select id="sT"><option value="sf">Sąskaita faktūra</option><option value="is">Išankstinė sąskaita</option></select></label><label>Serija<input id="sS"></label><label>Nr.<input id="sN" inputmode="numeric"></label><label>Data<input id="sD" type="date"></label><label>Išrašė<input id="sI"></label>`:'';
+ if(STAFF){const m={sT:'tipas',sS:'ser',sN:'nr',sD:'data',sI:'israse'};for(const k in m){$(k).value=invS[m[k]];$(k).oninput=e=>{invS[m[k]]=e.target.value;renderInv()}}}
+ renderInv();$('inv').scrollTop=0}
+function renderInv(){const v=invV,its=cart.map(byId).filter(Boolean),d=days(),P=CFG.pardavejas||{};
+ const sf=STAFF&&invS.tipas==='sf',dt=STAFF?pd(invS.data||iso(today)):today,due=addD(dt,CFG.apmokejimo_terminas_dienu||7);
+ const no=sf?`${invS.ser||''} Nr. ${invS.nr||'…'}`:invS.isNo;
+ const L=its.map(i=>[`${i.kategorija==='Kostiumas'?'Kostiumo':i.kategorija==='Dekoracija'?'Dekoracijos':'Rekvizito'} nuoma: ${i.pavadinimas}, ${iso(st)}–${iso(en)} (${d} ${parW(d)})`,1,'paslauga',rent(i,d)]);
+ L.push(['Užsakymo administravimo mokestis',1,'vnt.',CFG.uzsakymo_mokestis]);
+ const nc=its.filter(i=>i.kategorija==='Kostiumas').length;if(nc)L.push(['Kostiumų valymas',nc,'vnt.',CFG.kostiumo_valymas]);
+ const tot=Math.round(L.reduce((a,l)=>a+l[1]*l[3],0)*100)/100,val=its.reduce((a,i)=>a+i.verte,0),dep=Math.round(val*(opt.ins?.15:.4)*100)/100;
+ $('paper').innerHTML=`<div class="hd"><div><img src="${document.querySelector('.logo').src}" alt="Alytaus miesto teatras"></div><div class="meta"><h1>${sf?'SĄSKAITA FAKTŪRA':'IŠANKSTINĖ SĄSKAITA'}</h1><div>${sf?'Serija ':''}${esc(no)}</div><div>Data: ${iso(dt)}</div><div>Apmokėti iki: ${iso(due)}</div></div></div>
+ <div class="parties"><div><h3>Pardavėjas</h3><p><b>${esc(P.pavadinimas||'')}</b><br>Įmonės kodas ${esc(P.kodas||'')}<br>${esc(P.adresas||'')}<br>Ne PVM mokėtojas${P.banko_saskaita?`<br>A. s. ${esc(P.banko_saskaita)}${P.bankas?', '+esc(P.bankas):''}`:''}</p></div>
+ <div><h3>Pirkėjas</h3><p><b>${esc(v.im_pav)}</b><br>Įmonės kodas ${esc(v.im_kodas)}${v.im_pvm?`<br>PVM mokėtojo kodas ${esc(v.im_pvm)}`:''}<br>${esc(v.im_adr)}${v.vardas?`<br>Kontaktinis asmuo: ${esc(v.vardas)}`:''}</p></div></div>
+ <table><thead><tr><th>Nr.</th><th>Paslauga</th><th class="r">Kiekis</th><th>Mato vnt.</th><th class="r">Kaina, €</th><th class="r">Suma, €</th></tr></thead>
+ <tbody>${L.map((l,k)=>`<tr><td>${k+1}</td><td>${esc(l[0])}</td><td class="r">${l[1]}</td><td>${l[2]}</td><td class="r">${l[3].toLocaleString('lt-LT',{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td class="r">${(l[1]*l[3]).toLocaleString('lt-LT',{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr>`).join('')}</tbody>
+ <tfoot><tr><td colspan="5" class="r">PVM</td><td class="r">netaikomas</td></tr><tr class="t"><td colspan="5" class="r">Iš viso mokėti</td><td class="r">${eur(tot)}</td></tr></tfoot></table>
+ <p class="words">Suma žodžiais: ${words(tot)}.</p>
+ <p class="small">PVM neskaičiuojamas: pardavėjas nėra PVM mokėtojas.${dep?` Grąžinamas užstatas ${eur(dep)} mokamas atskirai ir grąžinamas priėmus daiktus.`:''}${opt.ins||opt.tr?' Draudimo ir transporto paslaugos apmokamos tiesiogiai jų tiekėjams.':''}${sf?'':' Tai išankstinė sąskaita apmokėjimui, ne buhalterinis dokumentas. Sąskaita faktūra išrašoma patvirtinus užsakymą.'}</p>
+ ${sf?`<div class="sig"><div>Sąskaitą išrašė: ${esc(invS.israse||'')}</div><div>Sąskaitą priėmė</div></div>`:''}`}
+$('invBack').onclick=()=>{$('inv').hidden=true;document.body.style.overflow='';openCart()};
+$('invPrint').onclick=()=>window.print();
 
 /* events */
 document.addEventListener('click',e=>{const t=e.target;
@@ -408,6 +489,7 @@ fetch('data/items.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
  $('mail').textContent=CFG.el_pastas;
  $('fEp').innerHTML='<option value="">Visi stiliai</option>'+[...new Set(items.map(i=>i.epocha))].sort((a,b)=>a.localeCompare(b,'lt')).map(x=>`<option>${esc(x)}</option>`).join('');
  renderAll();const h=location.hash.match(/^#d-(.+)$/);if(h&&byId(h[1]))openItem(h[1]);
+ const u=location.hash.match(/^#u=(.+)$/);if(u){try{const o=b64d(u[1]);st=pd(o.d[0]);en=pd(o.d[1]);cart=o.i.filter(byId);Object.assign(opt,o.o||{});if(o.b)sent=Object.assign({tipas:'jur'},o.b);history.replaceState(null,'',location.pathname+location.search);renderAll();openCart()}catch(e){}}
 }).catch(()=>{$('grid').innerHTML='<p class="empty">Nepavyko įkelti katalogo. Atnaujinkite puslapį.</p>'});
 }
 </script>

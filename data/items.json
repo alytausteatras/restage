@@ -4,7 +4,15 @@
       "telefonas": "",
       "uzsakymo_mokestis": 15,
       "kostiumo_valymas": 8,
-      "ilgiausia_nuoma_paru": 30
+      "ilgiausia_nuoma_paru": 30,
+    "apmokejimo_terminas_dienu": 7,
+    "pardavejas": {
+      "pavadinimas": "Alytaus miesto teatras, BĮ",
+      "kodas": "191059358",
+      "adresas": "Rotušės a. 2, LT-62141 Alytus",
+      "banko_saskaita": "",
+      "bankas": ""
+    }
   },
   "daiktai": [
     {"id": "kede", "pavadinimas": "Medinė kėdė „Viena“", "kategorija": "Rekvizitas", "verte": 25, "pardavimo_kaina": 30, "ku": 1, "ks": 1, "dydzio_klase": "S", "piesinys": "chair", "nuotrauka": "", "aprasymas": "Lenkto medžio kėdė, tinka buitinėms ir epochos scenoms.", "matmenys": "45 × 50 × 90 cm", "dydis": "", "epocha": "XIX a.", "savininkas": "Alytaus miesto teatras", "pridetas": "2026-11-02", "uzimta": []},

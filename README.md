@@ -51,3 +51,13 @@ Failo `data/items.json` pradžioje, skiltyje `nustatymai`:
 - `el_pastas` – kur siunčiamos užklausos ir pasiūlymai;
 - `uzsakymo_mokestis`, `kostiumo_valymas` – sumos eurais;
 - `ilgiausia_nuoma_paru` – ilgiausia nuomos trukmė.
+
+### Pardavėjo rekvizitai sąskaitoms
+
+Skiltyje `nustatymai` → `pardavejas` įrašyti teatro rekvizitai, kurie rodomi sąskaitose. **Įrašykite `banko_saskaita` ir `bankas`**, kad pirkėjas matytų, kur mokėti. `apmokejimo_terminas_dienu` nustato, per kiek dienų reikia apmokėti.
+
+## Sąskaitos juridiniams asmenims
+
+- **Užsakovas** užklausos formoje pasirenka „Juridinis asmuo“ ir įrašo įmonės rekvizitus. Išsiuntęs užklausą, jis gali atsisiųsti **išankstinę sąskaitą** (PDF). Ji skirta apmokėjimui ir nėra buhalterinis dokumentas.
+- **Teatro darbuotojas** gauna laišką su „Užsakymo nuoroda“. Ją atidarius, užsakymas ir užsakovo rekvizitai užpildomi automatiškai (darbuotojo režimas). Paspaudus **Sąskaita**, įrašoma serija, numeris, data ir išrašiusio asmens vardas, o **sąskaita faktūra** atsisiunčiama kaip PDF.
+- Darbuotojo režimą galima atidaryti ir be nuorodos: prie adreso pridėkite `?darbuotojas`.
