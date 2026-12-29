@@ -28,6 +28,7 @@ Puslapis: https://alytausteatras.github.io/restage/
 | `pavadinimas` | Rodomas pavadinimas | `"Raudona kėdė"` |
 | `kategorija` | `Rekvizitas`, `Kostiumas` arba `Dekoracija` | `"Rekvizitas"` |
 | `verte` | Daikto vertė eurais (pagal ją skaičiuojama kaina) | `60` |
+| `budai` | Ką galima daryti su daiktu: `"nuoma"`, `"pardavimas"`, `"atidavimas"` (vienas ar keli) | `["nuoma", "pardavimas"]` |
 | `pardavimo_kaina` | Kaina eurais arba `null`, jei neparduodama | `null` |
 | `ku` | Unikalumas: `1`, `1.5` arba `2` | `1` |
 | `ks` | Tvarkymas: `1`, `1.3` arba `1.6` | `1` |

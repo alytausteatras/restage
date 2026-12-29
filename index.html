@@ -80,15 +80,18 @@ h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0;te
 .chip[disabled]{opacity:.45;cursor:default}
 .bar select{min-height:40px;border:1.5px solid var(--line);background:var(--bg);padding:0 8px;font-size:15px}
 .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--soft);flex:none}
+.seg button{border:0;background:none;border-radius:999px;padding:0 14px;min-height:34px;cursor:pointer;white-space:nowrap;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.tag.give{background:#2e7d5b;color:#fff}
 @media(max-width:700px){.bar{position:static}.bar .wrap{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.sp{display:none}.bar .chip,.bar label{flex:none}}
 .res{font-size:14px;color:var(--mut);margin:16px 0 0}
 </style>
 <div class="band bar"><div class="wrap">
+  <div class="seg" role="group" aria-label="Paskirtis" id="modes"></div>
   <div id="cats" style="display:contents"></div>
   <span class="sp"></span>
   <button class="chip" id="fFree" aria-pressed="false">Tik laisvi</button>
-  <button class="chip" id="fSale" aria-pressed="false">Parduodami</button>
-  <label><span class="vh">Stilius</span><select id="fEp"></select></label>
   <label><span class="vh">Rūšiuoti</span><select id="sort"><option value="rec">Rekomenduojami</option><option value="new">Naujausi</option><option value="lo">Pigiausi</option><option value="hi">Brangiausi</option></select></label>
 </div></div>
 
@@ -342,7 +345,9 @@ const ls={get(k,d){try{const v=localStorage.getItem('restage.'+k);return v?JSON.
 
 let CFG={el_pastas:'',uzsakymo_mokestis:15,kostiumo_valymas:8,ilgiausia_nuoma_paru:30},items=[];
 const today=sod(new Date());
-let q='',cat='Visi',ep='',sort='rec',onlyFree=false,onlySale=false,onlyFav=false;
+let q='',cat='Visi',mode='',sort='rec',onlyFree=false,onlyFav=false;
+const MODES=[['','Visi'],['nuoma','Nuomojama'],['pardavimas','Parduodama'],['atidavimas','Atiduodama']];
+const has=(it,m)=>(it.budai||['nuoma']).includes(m);
 let cart=ls.get('cart',[]),fav=new Set(ls.get('fav',[])),opt={ins:false,tr:false,dest:4};
 let st=null,en=null;{const s=ls.get('dates',null);if(s&&pd(s[0])>=today){st=pd(s[0]);en=pd(s[1])}}
 let dst=st,den=en,picking=false,view=new Date((st||today).getFullYear(),(st||today).getMonth(),1);
@@ -352,7 +357,7 @@ const day=it=>B(it.verte)*it.ku*it.ks;
 const T=d=>Math.min(d,3)+Math.max(0,Math.min(d,7)-3)*.7+Math.max(0,d-7)*.5;
 const days=()=>st&&en?Math.max(1,Math.round((en-st)/864e5)):0;
 const rent=(it,d)=>Math.min(day(it)*T(d),it.verte*CAP);
-const busy=it=>!!(st&&en&&(it.uzimta||[]).some(([a,b])=>pd(a)<en&&addD(pd(b),1)>st));
+const busy=it=>!!(st&&en&&(it.budai||['nuoma']).includes('nuoma')&&(it.uzimta||[]).some(([a,b])=>pd(a)<en&&addD(pd(b),1)>st));
 const byId=id=>items.find(i=>i.id===id);
 const photo=it=>it.nuotrauka?`<img src="${esc(it.nuotrauka)}" alt="${esc(it.pavadinimas)}" loading="lazy" onerror="this.style.visibility='hidden'">`:`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(it.pavadinimas)}" style="color:var(--ink)">${pic[it.piesinys]||pic.chair}</svg>`;
 const save=()=>{ls.set('cart',cart);ls.set('fav',[...fav]);ls.set('dates',st?[iso(st),iso(en)]:null)};
@@ -365,42 +370,54 @@ function renderHead(){
 }
 function renderBar(){
  const cs=['Visi',...new Set(items.map(i=>i.kategorija))];
- $('cats').innerHTML=cs.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('');
- $('fFree').setAttribute('aria-pressed',onlyFree&&!!st);$('fSale').setAttribute('aria-pressed',onlySale);
+ $('cats').innerHTML=cs.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===cat}">${c==='Visi'?'Visos kategorijos':esc(c)}</button>`).join('');
+ $('fFree').setAttribute('aria-pressed',onlyFree&&!!st);$('modes').innerHTML=MODES.map(([k,l])=>`<button data-mode="${k}" aria-pressed="${k===mode}">${l}</button>`).join('');
 }
 function list(){
  const qq=norm(q.trim());
- let L=items.filter(i=>(cat==='Visi'||i.kategorija===cat)&&(!ep||i.epocha===ep)&&(!qq||norm(i.pavadinimas).includes(qq))&&(!onlySale||i.pardavimo_kaina)&&(!onlyFav||fav.has(i.id))&&(!(onlyFree&&st)||!busy(i)));
- if(sort==='lo')L.sort((a,b)=>day(a)-day(b));else if(sort==='hi')L.sort((a,b)=>day(b)-day(a));else if(sort==='new')L.sort((a,b)=>b.pridetas.localeCompare(a.pridetas));
+ let L=items.filter(i=>(cat==='Visi'||i.kategorija===cat)&&(!mode||has(i,mode))&&(!qq||norm(i.pavadinimas).includes(qq))&&(!onlyFav||fav.has(i.id))&&(!(onlyFree&&st)||(has(i,'nuoma')&&!busy(i))));
+ const pv=i=>has(i,'nuoma')?day(i):has(i,'pardavimas')?(i.pardavimo_kaina||0):0;
+ if(sort==='lo')L.sort((a,b)=>pv(a)-pv(b));else if(sort==='hi')L.sort((a,b)=>pv(b)-pv(a));else if(sort==='new')L.sort((a,b)=>b.pridetas.localeCompare(a.pridetas));
  else if(st)L.sort((a,b)=>busy(a)-busy(b));
  return L}
+function priceLine(it,d,b){
+ if(has(it,'nuoma'))return `<div class="pr num">${eur(day(it))} <small>/ parą</small></div>${d&&!b?`<div class="pp">Už ${d} ${parW(d)}: <b class="num">${eur(rent(it,d))}</b></div>`:''}${has(it,'pardavimas')&&it.pardavimo_kaina?`<div class="pp">arba pirkti už <b class="num">${eur(it.pardavimo_kaina)}</b></div>`:''}`;
+ if(has(it,'pardavimas'))return `<div class="pr num">${eur(it.pardavimo_kaina||0)}</div>`;
+ return `<div class="pr">Nemokamai</div>`}
 function renderGrid(){
  const L=list(),d=days();
  $('res').textContent=`${onlyFav?'Įsiminti daiktai: ':'Rasta: '}${L.length} ${cntW(L.length)}`;
  if(!L.length){$('grid').innerHTML=`<div class="empty">${onlyFav&&!fav.size?'Dar nieko neįsiminėte. Paspauskite ♡ ant patikusio daikto.':'Nieko nerasta.'}<br><button class="btn" id="reset" style="margin-top:12px">Rodyti visus daiktus</button></div>`;return}
  $('grid').innerHTML=L.map(it=>{const b=busy(it);return `<article class="card">
   <button class="heart" data-fav="${it.id}" aria-pressed="${fav.has(it.id)}" aria-label="Įsiminti: ${esc(it.pavadinimas)}">${fav.has(it.id)?'♥':'♡'}</button>
-  <button class="open" data-open="${it.id}"><div class="ph">${photo(it)}<div class="tags">${b?'<span class="tag busy">Užimta</span>':''}${it.pardavimo_kaina?'<span class="tag sale">Parduodama</span>':''}${cart.includes(it.id)?'<span class="tag">Užsakyme</span>':''}</div></div>
-  <div class="t"><div class="nm">${esc(it.pavadinimas)}</div><div class="ep">${esc(it.kategorija)} · ${esc(it.epocha)}</div>
-  <div class="pr num">${eur(day(it))} <small>/ parą</small></div>${d&&!b?`<div class="pp">Už ${d} ${parW(d)}: <b class="num">${eur(rent(it,d))}</b></div>`:''}</div></button></article>`}).join('')}
+  <button class="open" data-open="${it.id}"><div class="ph">${photo(it)}<div class="tags">${b?'<span class="tag busy">Užimta</span>':''}${has(it,'pardavimas')?'<span class="tag sale">Parduodama</span>':''}${has(it,'atidavimas')?'<span class="tag give">Atiduodama</span>':''}${cart.includes(it.id)?'<span class="tag">Užsakyme</span>':''}</div></div>
+  <div class="t"><div class="nm">${esc(it.pavadinimas)}</div><div class="ep">${esc(it.kategorija)}${it.epocha?' · '+esc(it.epocha):''}</div>
+  ${priceLine(it,d,b)}</div></button></article>`}).join('')}
 function renderAll(){renderHead();renderBar();renderGrid();save()}
 
 /* item dialog */
 let cur=null;
+function ask(it,kind){const subj=(kind==='pirkti'?'Noriu pirkti: ':'Noriu pasiimti: ')+it.pavadinimas;
+ const body=`Sveiki,\n\n${kind==='pirkti'?`norėčiau įsigyti daiktą „${it.pavadinimas}“ (${it.id}) už ${eur(it.pardavimo_kaina||0)}.`:`norėčiau pasiimti atiduodamą daiktą „${it.pavadinimas}“ (${it.id}).`}\n\nVardas, pavardė:\nOrganizacija:\nTelefonas:\n`;
+ location.href=`mailto:${CFG.el_pastas}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`}
 function openItem(id){const it=byId(id);if(!it)return;cur=id;
- const d=days(),b=busy(it),inC=cart.includes(id);
+ const d=days(),b=busy(it),inC=cart.includes(id),rentable=has(it,'nuoma'),sale=has(it,'pardavimas'),give=has(it,'atidavimas');
  $('itTitle').textContent=it.pavadinimas;
  const spec=[['Kategorija',it.kategorija],['Stilius',it.epocha],['Matmenys',it.matmenys],['Dydis',it.dydis],['Savininkas',it.savininkas]].filter(r=>r[1]);
+ const facts=[rentable?['Paros kaina',`<b class="num">${eur(day(it))}</b>`]:null,['Daikto vertė',`<b class="num">${eur(it.verte)}</b>`],
+  give?['Atiduodama','<b>Nemokamai</b>']:['Pardavimo kaina',sale&&it.pardavimo_kaina?`<b class="num">${eur(it.pardavimo_kaina)}</b>`:'<b class="na">Neparduodama</b>']].filter(Boolean);
  $('itBody').innerHTML=`<div class="iv"><div class="ph">${photo(it)}</div><div>
   <p style="margin:0">${esc(it.aprasymas)}</p>
-  <div class="facts"><div><small>Paros kaina</small><b class="num">${eur(day(it))}</b></div><div><small>Daikto vertė</small><b class="num">${eur(it.verte)}</b></div><div><small>Pardavimo kaina</small>${it.pardavimo_kaina?`<b class="num">${eur(it.pardavimo_kaina)}</b>`:'<b class="na">Neparduodama</b>'}</div></div>
+  <div class="facts" style="grid-template-columns:repeat(${facts.length},minmax(0,1fr))">${facts.map(([a,v])=>`<div><small>${a}</small>${v}</div>`).join('')}</div>
   <dl class="spec">${spec.map(([a,v])=>`<dt>${a}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-  <div class="avail">${!st?`Pasirinkite datas ir pamatysite, ar daiktas laisvas.<br><button class="btn" data-dates style="min-height:38px;margin-top:8px">Pasirinkti datas</button>`:b?`<b>Užimta</b> ${fmt(st)} – ${fmt(en)} <button class="btn" data-dates style="min-height:38px;margin-top:8px">Keisti datas</button>`:`<b>Laisva</b> ${fmt(st)} – ${fmt(en)} · nuoma ${d} ${parW(d)}: <b class="num">${eur(rent(it,d))}</b>`}</div>
-  <div class="acts"><button class="btn pri" id="addIt" ${inC||b?'disabled':''}>${inC?'Jau užsakyme':'Pridėti į užsakymą'}</button><button class="btn" data-fav="${id}" aria-pressed="${fav.has(id)}">${fav.has(id)?'♥ Įsimintas':'♡ Įsiminti'}</button><button class="btn" id="share">Kopijuoti nuorodą</button></div>
+  ${rentable?`<div class="avail">${!st?`Pasirinkite datas ir pamatysite, ar daiktas laisvas.<br><button class="btn" data-dates style="min-height:38px;margin-top:8px">Pasirinkti datas</button>`:b?`<b>Užimta</b> ${fmt(st)} – ${fmt(en)} <button class="btn" data-dates style="min-height:38px;margin-top:8px">Keisti datas</button>`:`<b>Laisva</b> ${fmt(st)} – ${fmt(en)} · nuoma ${d} ${parW(d)}: <b class="num">${eur(rent(it,d))}</b>`}</div>`:`<div class="avail">${give?'Daiktas atiduodamas nemokamai. Atsiimti reikia patiems, susitarus dėl laiko.':'Daiktas tik parduodamas, nenuomojamas.'}</div>`}
+  <div class="acts">${rentable?`<button class="btn pri" id="addIt" ${inC||b?'disabled':''}>${inC?'Jau užsakyme':'Pridėti į nuomos užsakymą'}</button>`:''}${sale?`<button class="btn${rentable?'':' pri'}" id="buyIt">Noriu pirkti</button>`:''}${give?`<button class="btn pri" id="takeIt">Noriu pasiimti</button>`:''}<button class="btn" data-fav="${id}" aria-pressed="${fav.has(id)}">${fav.has(id)?'♥ Įsimintas':'♡ Įsiminti'}</button><button class="btn" id="share">Kopijuoti nuorodą</button></div>
   <div class="ok" id="itOk" role="status"></div>
-  ${it.kategorija==='Kostiumas'?`<p class="note">Po nuomos kostiumas valomas (${eur(CFG.kostiumo_valymas)}).</p>`:''}${it.ku===2?'<p class="note">Unikalus daiktas: nuomojamas tik su draudimu.</p>':''}
-  <p class="note">Ilgesnei nuomai paros kaina mažėja. <a href="kainodara.html" style="color:inherit">Kainodara</a></p></div></div>`;
- $('addIt').onclick=()=>{cart.push(id);renderAll();openItem(id);$('itOk').innerHTML='Pridėta į užsakymą. <button class="btn" id="goCart" style="min-height:36px;margin-left:6px">Peržiūrėti užsakymą</button>';$('goCart').onclick=()=>{$('itemDlg').close();openCart()}};
+  ${rentable&&it.kategorija==='Kostiumas'?`<p class="note">Po nuomos kostiumas valomas (${eur(CFG.kostiumo_valymas)}).</p>`:''}${rentable&&it.ku===2?'<p class="note">Unikalus daiktas: nuomojamas tik su draudimu.</p>':''}
+  ${rentable?'<p class="note">Ilgesnei nuomai paros kaina mažėja. <a href="kainodara.html" style="color:inherit">Kainodara</a></p>':''}</div></div>`;
+ if($('addIt'))$('addIt').onclick=()=>{cart.push(id);renderAll();openItem(id);$('itOk').innerHTML='Pridėta į užsakymą. <button class="btn" id="goCart" style="min-height:36px;margin-left:6px">Peržiūrėti užsakymą</button>';$('goCart').onclick=()=>{$('itemDlg').close();openCart()}};
+ if($('buyIt'))$('buyIt').onclick=()=>ask(it,'pirkti');
+ if($('takeIt'))$('takeIt').onclick=()=>ask(it,'pasiimti');
  $('share').onclick=async()=>{const u=location.href.split('#')[0]+'#d-'+id;try{await navigator.clipboard.writeText(u);$('itOk').textContent='Nuoroda nukopijuota.'}catch(e){$('itOk').textContent=u}};
  if(!$('itemDlg').open)$('itemDlg').showModal();
  history.replaceState(null,'','#d-'+id)}
@@ -528,23 +545,21 @@ document.addEventListener('click',e=>{const t=e.target;
  if(rm){cart=cart.filter(x=>x!==rm.dataset.rm);renderAll();renderCart();return}
  if(dt){openDates();return}
  if(cl){cl.closest('dialog').close();return}
- if(t.id==='reset'){q='';$('q').value='';cat='Visi';ep='';$('fEp').value='';onlyFree=onlySale=onlyFav=false;renderAll()}});
+ if(t.id==='reset'){q='';$('q').value='';cat='Visi';mode='';onlyFree=onlyFav=false;renderAll();return}
+ const md=t.closest('[data-mode]');if(md){mode=md.dataset.mode;if(mode&&mode!=='nuoma')onlyFree=false;renderAll()}});
 $('q').addEventListener('input',e=>{q=e.target.value;renderGrid()});
 $('dateBtn').onclick=openDates;
 $('cartBtn').onclick=openCart;
 $('favBtn').onclick=()=>{onlyFav=!onlyFav;renderAll();$('res').scrollIntoView({behavior:'smooth',block:'start'})};
 $('fFree').onclick=()=>{if(st){onlyFree=!onlyFree;renderAll()}};
-$('fSale').onclick=()=>{onlySale=!onlySale;renderAll()};
-$('fEp').onchange=e=>{ep=e.target.value;renderGrid()};
 $('sort').onchange=e=>{sort=e.target.value;renderGrid()};
 $('offerBtn').onclick=e=>{e.preventDefault();location.href=`mailto:${CFG.el_pastas}?subject=${encodeURIComponent('Siūlau daiktą nuomai')}&body=${encodeURIComponent('Daikto pavadinimas:\nKategorija (rekvizitas / kostiumas / dekoracija):\nAprašymas, matmenys ar dydis:\nVertė:\nAr galima ir parduoti (kaina):\nSavininkas ir kontaktai:\n\nPridėkite 2–3 nuotraukas.')}`};
 
 fetch('data/items.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
  Object.assign(CFG,j.nustatymai||{});items=j.daiktai||[];
- cart=cart.filter(id=>byId(id));[...fav].forEach(id=>{if(!byId(id))fav.delete(id)});
+ cart=cart.filter(id=>byId(id)&&has(byId(id),'nuoma'));[...fav].forEach(id=>{if(!byId(id))fav.delete(id)});
  $('mail').textContent=CFG.el_pastas;
  $('hpics').innerHTML=['zirgas','barokas','gramofonas'].map(byId).filter(i=>i&&i.nuotrauka).map(i=>`<img src="${esc(i.nuotrauka)}" alt="">`).join('');
- $('fEp').innerHTML='<option value="">Visi stiliai</option>'+[...new Set(items.map(i=>i.epocha))].sort((a,b)=>a.localeCompare(b,'lt')).map(x=>`<option>${esc(x)}</option>`).join('');
  renderAll();const h=location.hash.match(/^#d-(.+)$/);if(h&&byId(h[1]))openItem(h[1]);
  const u=location.hash.match(/^#u=(.+)$/);if(u){try{const o=b64d(u[1]);st=pd(o.d[0]);en=pd(o.d[1]);cart=o.i.filter(byId);Object.assign(opt,o.o||{});if(o.b)sent=Object.assign({tipas:'jur'},o.b);history.replaceState(null,'',location.pathname+location.search);renderAll();openCart()}catch(e){}}
 }).catch(()=>{$('grid').innerHTML='<p class="empty">Nepavyko įkelti katalogo. Atnaujinkite puslapį.</p>'});
