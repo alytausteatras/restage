@@ -597,9 +597,9 @@ function renderCart(){
   catch(x){$('err').textContent='Neišsiųsta: '+x.message;bt.disabled=false;return}
   const src={cart:[...cart],st,en,opt:{...opt}},tT=[...its.filter(isT).map(i=>rent(i,d)),...bys.filter(([i,m])=>isT(i)&&m==='p').map(([i])=>+i.pardavimo_kaina||0)].reduce((a,x)=>a+x,0);
   cart=[];renderAll();await loadReqs();renderAcc();
-  $('ctBody').innerHTML=`<div class="done"><b>Užklausa išsiųsta.</b> Savininkai ją matys savo paskyrose ir patvirtins. Būseną matysite skiltyje „Mano užklausos“.<p style="margin:10px 0 0"><button class="btn" id="goAcc" type="button">Mano užklausos</button>${jur&&tT>0?' <button class="btn pri" id="pf" type="button">Išankstinė sąskaita (PDF)</button>':''}</p></div>`;
+  $('ctBody').innerHTML=`<div class="done"><b>Užklausa išsiųsta.</b> Savininkai ją matys savo paskyrose ir patvirtins. Būseną matysite skiltyje „Mano užklausos“.<p style="margin:10px 0 0"><button class="btn" id="goAcc" type="button">Mano užklausos</button></p>${jur?'<p class="note" style="margin:10px 0 0">Išankstinę sąskaitą galėsite atsisiųsti skiltyje „Mano užklausos“, kai savininkas patvirtins užklausą. Taip nemokėsite už daiktą, kuris gali būti nebeprieinamas.</p>':''}</div>`;
   $('goAcc').onclick=()=>{$('cartDlg').close();openAcc('mano')};
-  if($('pf'))$('pf').onclick=()=>showInv(v,src);
+
   };
 }
 
@@ -710,6 +710,7 @@ function rq(r,seller){const k=r.kontaktai||{},b=(a,l,p)=>`<button class="btn${p?
  const pb=(x,l)=>`<button class="btn" type="button" data-pay="${r.id}" data-a="${x}">${l}</button>`;
  if(STAFF&&seller){if(r.mokejimas==='laukiama')a+=pb('apmoketa','Pažymėti: apmokėta');if(r.mokejimas==='apmoketa'&&!r.ismoketa&&r.busena==='ivykdyta')a+=pb('ismoketa',r.pardavejo_id?'Pažymėti: išmokėta savininkui':'Pažymėti: pervesta teatrui');if(r.mokejimas==='apmoketa'&&!r.ismoketa&&(r.busena==='atsaukta'||r.busena==='atmesta'))a+=pb('grazinta','Pažymėti: grąžinta pirkėjui')}
  if(!seller&&r.busena==='patvirtinta'&&r.mokejimas==='laukiama')a=`<button class="btn pri" type="button" disabled>Apmokėti ${eur(+r.suma)}</button>`+a;
+ if(!seller&&k.tipas==='jur'&&r.busena==='patvirtinta'&&r.mokejimas!=='apmoketa'&&+r.suma>0)a+=`<button class="btn" type="button" data-pf="${r.grupe}">Išankstinė sąskaita (PDF)</button>`;
  if(seller&&STAFF&&k.tipas==='jur'&&r.busena!=='atmesta'&&r.busena!=='atsaukta')a+=`<button class="btn" type="button" data-inv="${r.grupe}">Sąskaita</button>`;
  const so=PROFS[r.pardavejo_id],pay=r.mokejimas&&r.mokejimas!=='nelaukiama'?`<p class="note">Mokėjimas: <b>${MOK[r.mokejimas]}</b>${r.ismoketa?` · išmokėta ${r.ismoketa}`:''}${STAFF&&seller?` · savininkas: ${r.pardavejo_id?esc(so?(so.imone||so.vardas):'naudotojas')+(so&&so.iban?', IBAN '+esc(so.iban):', <span class="warn">IBAN nenurodytas</span>'):'Alytaus miesto teatras'}`:''}</p>`:'';
  return `<li class="rq"><div class="rqh"><b>${esc(r.daikto_pavadinimas)}</b><span class="stt ${r.busena}">${BUS[r.busena]}</span></div>
@@ -723,8 +724,9 @@ $('accDlg').addEventListener('click',async e=>{const t=e.target;
  const dl=t.closest('[data-del]');if(dl){if(dl.dataset.sure!=='1'){dl.dataset.sure='1';dl.textContent='Tikrai ištrinti?';return}
   try{await api(`/rest/v1/daiktai?id=eq.${encodeURIComponent(dl.dataset.del)}`,{method:'DELETE'});await loadMine();await loadItems();renderAll();renderAccDlg();acMsg('Daiktas ištrintas.')}catch(x){acMsg('Nepavyko: '+x.message)}return}
  const py=t.closest('[data-pay]');if(py){py.disabled=true;try{await api('/rest/v1/rpc/mokejimo_busena',{method:'POST',body:JSON.stringify({p_id:py.dataset.pay,p_veiksmas:py.dataset.a})});await openAcc();acMsg('Mokėjimo būsena atnaujinta.')}catch(x){py.disabled=false;acMsg('Nepavyko: '+x.message)}return}
+ const pf=t.closest('[data-pf]');if(pf){const g=REQS.filter(r=>r.grupe===pf.dataset.pf&&r.pirkejo_id===ses.id&&r.busena==='patvirtinta'&&r.mokejimas!=='apmoketa');$('accDlg').close();showInv(g[0].kontaktai||{},{rows:g,cart:[],st:null,en:null,opt:{},back:'acc'});return}
  const iv=t.closest('[data-inv]');if(iv){const g=REQS.filter(r=>r.grupe===iv.dataset.inv&&r.busena!=='atmesta'&&r.busena!=='atsaukta'),n=g.find(r=>r.budas==='nuoma'),k=g[0].kontaktai||{};
-  $('accDlg').close();showInv(k,{cart:g.map(r=>r.budas==='nuoma'?r.daikto_id:r.daikto_id+(r.budas==='pirkimas'?'@p':'@g')),st:n?pd(n.nuo):null,en:n?pd(n.iki):null,opt:{},back:'acc'})}});
+  $('accDlg').close();showInv(k,{rows:g,cart:g.map(r=>r.budas==='nuoma'?r.daikto_id:r.daikto_id+(r.budas==='pirkimas'?'@p':'@g')),st:n?pd(n.nuo):null,en:n?pd(n.iki):null,opt:{},back:'acc'})}});
 
 /* daikto įkėlimas ir redagavimas */
 const slug=x=>norm(x).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'daiktas';
@@ -782,10 +784,10 @@ function showInv(v,src){invV=v;invSrc=src||{cart,st,en,opt};invS.isNo=`IS-${iso(
 function renderInv(){const v=invV,S=invSrc,st=S.st,en=S.en,opt=S.opt||{},its=S.cart.filter(k=>cm(k)==='n').map(byId).filter(Boolean),bys=S.cart.filter(k=>cm(k)==='p').map(k=>byId(cid(k))).filter(Boolean),d=st&&en?Math.max(1,Math.round((en-st)/864e5)):0,P=ADM();
  const sf=STAFF&&invS.tipas==='sf',dt=STAFF?pd(invS.data||iso(today)):today,due=addD(dt,CFG.apmokejimo_terminas_dienu||7);
  const no=sf?`${invS.ser||''} Nr. ${invS.nr||'…'}`:invS.isNo;
- const L=its.map(i=>[`${i.kategorija==='Kostiumas'?'Kostiumo':i.kategorija==='Dekoracija'?'Dekoracijos':'Rekvizito'} nuoma: ${i.pavadinimas}, ${iso(st)}–${iso(en)} (${d} ${parW(d)})`,1,'paslauga',rent(i,d)]);
- if(its.length)L.push(['Užsakymo administravimo mokestis',1,'vnt.',CFG.uzsakymo_mokestis]);
- const nc=its.filter(i=>isT(i)&&i.kategorija==='Kostiumas').length;if(nc)L.push(['Kostiumų valymas',nc,'vnt.',CFG.kostiumo_valymas]);
- bys.forEach(i=>L.push([`Pardavimas: ${i.pavadinimas}`,1,'vnt.',+i.pardavimo_kaina||0]));
+ const L=S.rows?S.rows.filter(r=>r.budas!=='atidavimas').map(r=>[r.budas==='nuoma'?`Nuoma: ${r.daikto_pavadinimas}, ${r.nuo}–${r.iki}`:`Pardavimas: ${r.daikto_pavadinimas}`,1,r.budas==='nuoma'?'paslauga':'vnt.',+r.suma]):its.map(i=>[`${i.kategorija==='Kostiumas'?'Kostiumo':i.kategorija==='Dekoracija'?'Dekoracijos':'Rekvizito'} nuoma: ${i.pavadinimas}, ${iso(st)}–${iso(en)} (${d} ${parW(d)})`,1,'paslauga',rent(i,d)]);
+ if(S.rows?S.rows.some(r=>r.budas==='nuoma'):its.length)L.push(['Užsakymo administravimo mokestis',1,'vnt.',CFG.uzsakymo_mokestis]);
+ const nc=S.rows?S.rows.filter(r=>{const i=byId(r.daikto_id);return r.budas==='nuoma'&&i&&isT(i)&&i.kategorija==='Kostiumas'}).length:its.filter(i=>isT(i)&&i.kategorija==='Kostiumas').length;if(nc)L.push(['Kostiumų valymas',nc,'vnt.',CFG.kostiumo_valymas]);
+ if(!S.rows)bys.forEach(i=>L.push([`Pardavimas: ${i.pavadinimas}`,1,'vnt.',+i.pardavimo_kaina||0]));
  const kp=+CFG.komisinis_proc||0,base=L.reduce((a,l)=>a+l[1]*l[3],0);if(kp>0)L.push([`Platformos administravimo mokestis (${kp} %)`,1,'paslauga',Math.round(base*kp)/100]);
  const tot=Math.round(L.reduce((a,l)=>a+l[1]*l[3],0)*100)/100;
  $('paper').innerHTML=`<div class="hd"><div><b style="font-size:18px">${esc(P.pavadinimas||'Administruojanti įstaiga')}</b><br><small>Rekvizito ir kostiumų platforma, kuruoja Alytaus miesto teatras</small></div><div class="meta"><h1>${sf?'SĄSKAITA FAKTŪRA':'IŠANKSTINĖ SĄSKAITA'}</h1><div>${sf?'Serija ':''}${esc(no)}</div><div>Data: ${iso(dt)}</div><div>Apmokėti iki: ${iso(due)}</div></div></div>
@@ -795,7 +797,7 @@ function renderInv(){const v=invV,S=invSrc,st=S.st,en=S.en,opt=S.opt||{},its=S.c
  <tbody>${L.map((l,k)=>`<tr><td>${k+1}</td><td>${esc(l[0])}</td><td class="r">${l[1]}</td><td>${l[2]}</td><td class="r">${l[3].toLocaleString('lt-LT',{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td class="r">${(l[1]*l[3]).toLocaleString('lt-LT',{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr>`).join('')}</tbody>
  <tfoot><tr><td colspan="5" class="r">PVM</td><td class="r">netaikomas</td></tr><tr class="t"><td colspan="5" class="r">Iš viso mokėti</td><td class="r">${eur(tot)}</td></tr></tfoot></table>
  <p class="words">Suma žodžiais: ${words(tot)}.</p>
- <p class="small">PVM neskaičiuojamas: pardavėjas nėra PVM mokėtojas.${opt.ins||opt.tr?' Draudimo ir transporto paslaugos apmokamos tiesiogiai jų tiekėjams.':''}${sf?'':' Tai išankstinė sąskaita apmokėjimui, ne buhalterinis dokumentas. Sąskaita faktūra išrašoma patvirtinus užsakymą.'}</p>
+ <p class="small">PVM neskaičiuojamas: pardavėjas nėra PVM mokėtojas.${opt.ins||opt.tr?' Draudimo ir transporto paslaugos apmokamos tiesiogiai jų tiekėjams.':''}${sf?'':' Tai išankstinė sąskaita apmokėjimui, ne buhalterinis dokumentas. Į sąskaitą įtraukti tik savininkų patvirtinti daiktai. Sąskaita faktūra išrašoma gavus apmokėjimą.'}</p>
  ${sf?`<div class="sig"><div>Sąskaitą išrašė: ${esc(invS.israse||'')}</div><div>Sąskaitą priėmė</div></div>`:''}`}
 $('invBack').onclick=()=>{$('inv').hidden=true;document.body.style.overflow='';invSrc&&invSrc.back==='acc'?openAcc():openCart()};
 $('invPrint').onclick=()=>window.print();
