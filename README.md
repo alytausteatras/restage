@@ -66,6 +66,8 @@ Skiltyje `nustatymai` → `pardavejas` įrašyti teatro rekvizitai, kurie rodomi
 
 ## Pardavimas ir atidavimas
 
+Daiktas gali turėti kelis būdus, pvz. `"budai": ["nuoma", "atidavimas"]`: dideles dekoracijas galima ir trumpam išsinuomoti, ir pasiimti visam laikui. Rezervuotas pasiimti daiktas tuo metu nenuomojamas.
+
 1. Pirkėjas įsideda daiktą į krepšelį ir išsiunčia užklausą. Laiške yra „Užsakymo nuoroda“.
 2. Savininkas patvirtina sandorį: atidaro nuorodą (darbuotojo režimas), daikto lange įrašo, iki kada atsiimti, ir paspaudžia **Patvirtinti sandorį**. Puslapis parodo eilutę, kurią reikia įrašyti į `data/items.json`, pvz. `"busena": "rezervuota", "rezervuota_iki": "2027-01-08"`. Įrašius, kataloge daiktas rodomas kaip rezervuotas.
 3. Jei pirkėjas daiktą atsiima, savininkas paspaudžia **Sandoris įvyko** ir įrašo `"busena": "baigta"`. Daiktas dingsta iš katalogo.

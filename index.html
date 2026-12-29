@@ -391,7 +391,7 @@ function list(){
  else if(st)L.sort((a,b)=>busy(a)-busy(b));
  return L}
 function priceLine(it,d,b){
- if(has(it,'nuoma'))return `<div class="pr num">${eur(day(it))} <small>/ parą</small></div>${d&&!b?`<div class="pp">Už ${d} ${parW(d)}: <b class="num">${eur(rent(it,d))}</b></div>`:''}${has(it,'pardavimas')&&it.pardavimo_kaina?`<div class="pp">arba pirkti už <b class="num">${eur(it.pardavimo_kaina)}</b></div>`:''}`;
+ if(has(it,'nuoma'))return `<div class="pr num">${eur(day(it))} <small>/ parą</small></div>${d&&!b?`<div class="pp">Už ${d} ${parW(d)}: <b class="num">${eur(rent(it,d))}</b></div>`:''}${has(it,'pardavimas')&&it.pardavimo_kaina?`<div class="pp">arba pirkti už <b class="num">${eur(it.pardavimo_kaina)}</b></div>`:''}${has(it,'atidavimas')?'<div class="pp">arba pasiimti <b>nemokamai</b></div>':''}`;
  if(has(it,'pardavimas'))return `<div class="pr num">${eur(it.pardavimo_kaina||0)}</div>`;
  return `<div class="pr">Nemokamai</div>`}
 function renderGrid(){
@@ -407,8 +407,8 @@ function renderAll(){renderHead();renderBar();renderGrid();save()}
 
 /* item dialog */
 let cur=null;
-function ownerPanel(it){const R0=resUntil(it);
- return `<div class="own"><b>Savininko veiksmai (darbuotojo režimas)</b><br>${R0?`Rezervuota iki ${fmt(R0)}<br><button class="btn" id="oDone" style="min-height:38px;margin-top:8px">Sandoris įvyko</button> <button class="btn" id="oCancel" style="min-height:38px;margin-top:8px">Atšaukti rezervaciją</button>`:`Atsiimti iki<input type="date" id="oDate" value="${iso(addD(today,7))}" min="${iso(today)}"><button class="btn pri" id="oOk" style="min-height:38px;margin-top:8px">Patvirtinti sandorį</button>`}<div id="oOut"></div></div>`}
+function ownerPanel(it){const R0=resUntil(it),fut=(it.uzimta||[]).filter(r=>pd(r[1])>=today);
+ return `<div class="own"><b>Savininko veiksmai (darbuotojo režimas)</b><br>${fut.length?`<span class="warn">Daiktas išnuomotas: ${fut.map(r=>r[0]+' – '+r[1]).join(', ')}. Atsiėmimo datą nustatykite po nuomos pabaigos.</span><br>`:''}${R0?`Rezervuota iki ${fmt(R0)}<br><button class="btn" id="oDone" style="min-height:38px;margin-top:8px">Sandoris įvyko</button> <button class="btn" id="oCancel" style="min-height:38px;margin-top:8px">Atšaukti rezervaciją</button>`:`Atsiimti iki<input type="date" id="oDate" value="${iso(addD(today,7))}" min="${iso(today)}"><button class="btn pri" id="oOk" style="min-height:38px;margin-top:8px">Patvirtinti sandorį</button>`}<div id="oOut"></div></div>`}
 function bindOwner(it){const out=t=>{$('oOut').innerHTML=`<p class="note" style="margin:10px 0 4px">Pakeitimas matomas tik šioje naršyklėje. Kad matytų visi, faile data/items.json prie daikto „${esc(it.id)}“ įrašykite:</p><pre>${esc(t)}</pre><a class="btn" style="min-height:38px" href="https://github.com/alytausteatras/restage/edit/main/data/items.json" target="_blank" rel="noopener">Atidaryti items.json GitHub</a>`};
  const apply=(o,t)=>{ovr[it.id]=Object.assign(ovr[it.id]||{},o);ls.set('ovr',ovr);Object.assign(it,o);renderAll();openItem(it.id);out(t)};
  if($('oOk'))$('oOk').onclick=()=>{const v=$('oDate').value;if(!v)return;apply({rezervuota_iki:v,busena:'rezervuota'},`"busena": "rezervuota", "rezervuota_iki": "${v}"`)};
@@ -431,8 +431,8 @@ function openItem(id){const it=byId(id);if(!it)return;cur=id;
   ${rentable?'<p class="note">Ilgesnei nuomai paros kaina mažėja. <a href="kainodara.html" style="color:inherit">Kainodara</a></p>':''}
   ${(sale||give)&&!rentable?'<p class="note">Įsidėjus į krepšelį ir išsiuntus užklausą, savininkas patvirtina sandorį ir nurodo, iki kada daiktą atsiimti. Iki tol daiktas rezervuojamas jums.</p>':''}
   ${STAFF&&(sale||give)?ownerPanel(it):''}</div></div>`;
- if($('addIt'))$('addIt').onclick=()=>{cart.push(id);renderAll();openItem(id);$('itOk').innerHTML='Pridėta į krepšelį. <button class="btn" id="goCart" style="min-height:36px;margin-left:6px">Peržiūrėti krepšelį</button>';$('goCart').onclick=()=>{$('itemDlg').close();openCart()}};
- const addK=k=>{cart.push(k);renderAll();openItem(id);$('itOk').innerHTML='Pridėta į krepšelį. <button class="btn" id="goCart" style="min-height:36px;margin-left:6px">Peržiūrėti krepšelį</button>';$('goCart').onclick=()=>{$('itemDlg').close();openCart()}};
+ if($('addIt'))$('addIt').onclick=()=>{cart=cart.filter(k=>cid(k)!==id);cart.push(id);renderAll();openItem(id);$('itOk').innerHTML='Pridėta į krepšelį. <button class="btn" id="goCart" style="min-height:36px;margin-left:6px">Peržiūrėti krepšelį</button>';$('goCart').onclick=()=>{$('itemDlg').close();openCart()}};
+ const addK=k=>{cart=cart.filter(x=>cid(x)!==id);cart.push(k);renderAll();openItem(id);$('itOk').innerHTML='Pridėta į krepšelį. <button class="btn" id="goCart" style="min-height:36px;margin-left:6px">Peržiūrėti krepšelį</button>';$('goCart').onclick=()=>{$('itemDlg').close();openCart()}};
  if($('buyIt'))$('buyIt').onclick=()=>addK(id+'@p');
  if($('takeIt'))$('takeIt').onclick=()=>addK(id+'@g');
  if(STAFF&&(sale||give))bindOwner(it);
