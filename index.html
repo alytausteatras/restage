@@ -401,6 +401,7 @@ const B=v=>{for(const[m,b]of INT)if(v<=m)return b;return Math.round(v*.025*100)/
 const fdays=it=>B(+it.verte)*it.ku*it.ks;
 const day=it=>it.kaina_parai!=null&&it.kaina_parai!==''?+it.kaina_parai:fdays(it);
 const isT=it=>!it.savininko_id;
+const ADM=()=>CFG.administratorius||{};
 const T=d=>Math.min(d,3)+Math.max(0,Math.min(d,7)-3)*.7+Math.max(0,d-7)*.5;
 const days=()=>st&&en?Math.max(1,Math.round((en-st)/864e5)):0;
 const rent=(it,d)=>Math.min(day(it)*T(d),it.verte*CAP);
@@ -544,11 +545,11 @@ function renderCart(){
  if(!its.length&&!bys.length){$('ctBody').innerHTML='<p>Krepšelis tuščias.</p><p class="note">Kataloge paspauskite ant daikto ir įsidėkite jį į krepšelį.</p><button class="btn" data-close>Grįžti į katalogą</button>';return}
  const must=its.some(i=>i.ku===2);if(must)opt.ins=true;
  const anyBusy=its.some(busy),anyRes=bys.some(([i])=>resUntil(i)),val=its.reduce((a,i)=>a+i.verte,0);
- const N=d?its.reduce((a,i)=>a+rent(i,d),0):0,fee=its.some(isT)?CFG.uzsakymo_mokestis:0,cl=its.filter(i=>isT(i)&&i.kategorija==='Kostiumas').length*CFG.kostiumo_valymas,other=[...its,...bys.map(x=>x[0])].some(i=>!isT(i));
+ const N=d?its.reduce((a,i)=>a+rent(i,d),0):0,fee=its.length?CFG.uzsakymo_mokestis:0,cl=its.filter(i=>isT(i)&&i.kategorija==='Kostiumas').length*CFG.kostiumo_valymas,other=[...its,...bys.map(x=>x[0])].some(i=>!isT(i));
  const D=opt.ins&&d&&its.length?Math.max(5,Math.round(val*.003*d*100)/100):0;
  const Tr=opt.tr&&its.length?Math.round((20+DEST[opt.dest][1]*.8)*Math.max(...its.map(i=>SIZE[i.dydzio_klase]||1))*2):0;
  const P=bys.reduce((a,[i,m])=>a+(m==='p'?(i.pardavimo_kaina||0):0),0);
- const rentTot=N+fee+cl+D+Tr,tot=(its.length&&d?rentTot:0)+P;
+ const kp=+CFG.komisinis_proc||0,K=Math.round(((its.length&&d?N+fee+cl:0)+P)*kp)/100,rentTot=N+fee+cl+D+Tr,tot=(its.length&&d?rentTot:0)+P+K;
  $('ctBody').innerHTML=`
  ${its.length?`<h3 class="sec">Nuoma</h3>
  <div class="per">${st?`<span><b>${fmt(st)} – ${fmt(en)}</b> · ${d} ${parW(d)}</span>`:'<span>Datos nepasirinktos</span>'}<button data-dates>${st?'Keisti':'Pasirinkti datas'}</button></div>
@@ -560,8 +561,8 @@ function renderCart(){
  ${bys.length?`<h3 class="sec">Pirkimas ir atidavimas</h3>
  <ul class="lines">${bys.map(([it,m])=>`<li><div class="mini">${photo(it)}</div><span>${esc(it.pavadinimas)}<small class="${resUntil(it)?'warn':''}">${resUntil(it)?'Jau rezervuota kitam':m==='p'?'Pirkimas':'Atiduodama nemokamai'}${isT(it)?'':' · '+esc(it.savininkas)}</small></span><span class="num">${m==='p'?eur(it.pardavimo_kaina||0):'0,00 €'}</span><button class="x" data-rm="${it.id}@${m}" aria-label="Pašalinti ${esc(it.pavadinimas)}">×</button></li>`).join('')}</ul>
  <p class="note" style="margin:8px 0">Savininkas patvirtins sandorį ir nurodys, iki kada daiktą atsiimti. Iki tol jis bus rezervuotas jums. Neatsiėmus laiku, daiktas grįžta į katalogą.</p>`:''}
- ${(its.length&&d)||bys.length?`<div class="total"><span>Iš viso</span><b class="num">${eur(tot)}</b></div>${other?'<p class="note" style="margin:8px 0 0">Kitų savininkų daiktus apmokate tiesiogiai savininkui, jie neįtraukiami į teatro sąskaitą.</p>':''}<div class="dep">PVM netaikomas${its.length&&!opt.ins?' · sugadinus nuomojamą daiktą, jo vertę atlygina nuomininkas':''}</div>`:''}
- ${STAFF?'<div class="per"><span><b>Darbuotojo režimas.</b> Patikrinkite užsakovo rekvizitus ir išrašykite sąskaitą.</span><button type="button" id="staffInv">Sąskaita</button></div>':''}
+ ${K?`<div class="rows"><div><span>Platformos mokestis (${kp} %)</span><span class="num">${eur(K)}</span></div></div>`:''}${(its.length&&d)||bys.length?`<div class="total"><span>Iš viso</span><b class="num">${eur(tot)}</b></div>${other?'<p class="note" style="margin:8px 0 0">Visi mokėjimai vyksta per platformą. Savininkui pinigai išmokami įvykdžius sandorį.</p>':''}<div class="dep">PVM netaikomas${its.length&&!opt.ins?' · sugadinus nuomojamą daiktą, jo vertę atlygina nuomininkas':''}</div>`:''}
+ ${STAFF?'<div class="per"><span><b>Administratoriaus režimas.</b> Patikrinkite užsakovo rekvizitus ir išrašykite sąskaitą.</span><button type="button" id="staffInv">Sąskaita</button></div>':''}
  <form class="form" id="reqF" novalidate><h3>Užklausa</h3>
   <fieldset class="who"><legend>Užsakovas</legend><label class="rad"><input type="radio" name="tipas" value="fiz" checked> Fizinis asmuo</label><label class="rad"><input type="radio" name="tipas" value="jur"> Juridinis asmuo</label></fieldset>
   <div id="jur" hidden>
@@ -678,43 +679,51 @@ $('auF').onsubmit=async e=>{e.preventDefault();const f=e.target,v=Object.fromEnt
  finally{b.disabled=false}};
 
 /* mano paskyra */
+const MOK={laukiama:'Laukiama apmokėjimo',apmoketa:'Apmokėta',grazinta:'Pinigai grąžinti'};let PROFS={};
 const BUS={nauja:'Laukia patvirtinimo',patvirtinta:'Patvirtinta',atmesta:'Atmesta',ivykdyta:'Įvykdyta',atsaukta:'Atšaukta'},BUD={nuoma:'Nuoma',pirkimas:'Pirkimas',atidavimas:'Atidavimas'};
 const acMsg=t=>{$('acMsg').textContent=t};
-async function openAcc(t){if(t)accTab=t;acMsg('');await loadReqs();if(accTab==='daiktai')await loadMine();renderAcc();renderAccDlg();if(!$('accDlg').open)$('accDlg').showModal()}
+async function openAcc(t){if(t)accTab=t;acMsg('');await loadReqs();if(STAFF){const ids=[...new Set(REQS.map(r=>r.pardavejo_id).filter(Boolean))];if(ids.length)try{PROFS=Object.fromEntries((await api(`/rest/v1/profiliai?select=user_id,vardas,imone,iban,tel&user_id=in.(${ids.join(',')})`)).map(x=>[x.user_id,x]))}catch(e){}}if(accTab==='daiktai')await loadMine();renderAcc();renderAccDlg();if(!$('accDlg').open)$('accDlg').showModal()}
 async function loadMine(){try{MY=await api(`/rest/v1/daiktai?select=*&savininko_id=eq.${ses.id}&order=pridetas.desc`)}catch(e){MY=[];acMsg('Nepavyko įkelti daiktų: '+e.message)}}
 function renderAccDlg(){const inc=incoming(),n=inc.filter(r=>r.busena==='nauja').length;
- const T=[['gautos',`Gautos užklausos${n?` (${n})`:''}`],['mano','Mano užklausos'],['daiktai','Mano daiktai'],['profilis','Profilis']];
+ const T=[['gautos',`${STAFF?'Visi sandoriai':'Gautos užklausos'}${n?` (${n})`:''}`],['mano','Mano užklausos'],['daiktai','Mano daiktai'],['profilis','Profilis']];
  $('acTabs').innerHTML=T.map(([k,l])=>`<button type="button" data-tab="${k}" aria-pressed="${k===accTab}">${l}</button>`).join('');
- $('acT').textContent=STAFF?'Mano paskyra · darbuotojas':'Mano paskyra';
+ $('acT').textContent=STAFF?'Mano paskyra · administratorius':'Mano paskyra';
  const B=$('acBody');
- if(accTab==='gautos')B.innerHTML=(STAFF?'<p class="note" style="margin-top:0">Matote ir teatro daiktų užklausas.</p>':'')+(inc.length?`<ul class="rqs">${inc.map(r=>rq(r,true)).join('')}</ul>`:'<p>Užklausų dar negavote. Jos atsiras, kai kas nors užsisakys jūsų daiktą.</p>');
+ if(accTab==='gautos')B.innerHTML=(STAFF?'<p class="note" style="margin-top:0">Kaip administratorius matote visus platformos sandorius, jų mokėjimus ir išmokas.</p>':'')+(inc.length?`<ul class="rqs">${inc.map(r=>rq(r,true)).join('')}</ul>`:'<p>Užklausų dar negavote. Jos atsiras, kai kas nors užsisakys jūsų daiktą.</p>');
  else if(accTab==='mano'){const m=REQS.filter(r=>r.pirkejo_id===ses.id);B.innerHTML=m.length?`<ul class="rqs">${m.map(r=>rq(r,false)).join('')}</ul>`:'<p>Užklausų dar nesiuntėte.</p>'}
  else if(accTab==='daiktai')B.innerHTML=`<button class="btn pri" type="button" id="newIt" style="width:100%;margin-bottom:8px">+ Įkelti naują daiktą</button>${MY.length?MY.map(i=>`<div class="my"><div class="mini">${photo(i)}</div><div><b>${esc(i.pavadinimas)}</b><div class="note" style="margin:2px 0 0">${(i.budai||[]).map(x=>({nuoma:'nuoma',pardavimas:'pardavimas',atidavimas:'atidavimas'})[x]).join(', ')} · ${has(i,'nuoma')?eur(day(i))+' / parą':i.pardavimo_kaina?eur(+i.pardavimo_kaina):'nemokamai'} · ${({aktyvus:'matomas',rezervuota:'rezervuotas',baigta:'parduotas ar atiduotas',paslepta:'paslėptas moderatoriaus'})[i.busena]}</div></div><div class="ab"><button class="btn" type="button" data-edit="${esc(i.id)}">Redaguoti</button><button class="btn" type="button" data-del="${esc(i.id)}">Ištrinti</button></div></div>`).join(''):'<p>Dar neįkėlėte daiktų.</p>'}`;
  else{const P=PROF||{};B.innerHTML=`<form class="form" id="prF" novalidate><p class="note" style="margin-top:0">Prisijungta kaip <b>${esc(ses.m)}</b></p>
   <fieldset class="who"><legend>Tipas</legend><label class="rad"><input type="radio" name="tipas" value="fiz" ${P.tipas!=='jur'?'checked':''}> Fizinis asmuo</label><label class="rad"><input type="radio" name="tipas" value="jur" ${P.tipas==='jur'?'checked':''}> Įmonė ar įstaiga</label></fieldset>
   <label>Vardas, pavardė arba kontaktinis asmuo<input name="vardas" value="${esc(P.vardas||'')}"></label><label>Telefonas<input name="tel" value="${esc(P.tel||'')}"></label>
   <label>Įmonės pavadinimas<input name="imone" value="${esc(P.imone||'')}"></label><div class="two"><label>Įmonės kodas<input name="imones_kodas" value="${esc(P.imones_kodas||'')}"></label><label>PVM kodas<input name="pvm_kodas" value="${esc(P.pvm_kodas||'')}"></label></div><label>Adresas<input name="adresas" value="${esc(P.adresas||'')}"></label>
-  <p class="note">Kitiems naudotojams rodomas tik įmonės pavadinimas arba vardas prie jūsų daiktų. Jūsų kontaktus mato tik savininkas, kuriam siunčiate užklausą.</p>
+  <label>Sąskaita išmokoms (IBAN)<input name="iban" maxlength="34" placeholder="LT00 0000 0000 0000 0000" value="${esc(P.iban||'')}"><small class="note">Reikalinga, jei parduodate ar nuomojate savo daiktus: į ją pervedami pinigai įvykdžius sandorį.</small></label>
+  <p class="note">Kitiems naudotojams rodomas tik įmonės pavadinimas arba vardas prie jūsų daiktų. Jūsų kontaktus mato savininkas, kuriam siunčiate užklausą, ir platformos administratorius.</p>
   <button class="btn pri" style="width:100%">Išsaugoti</button></form><p style="margin-top:16px"><button class="btn" type="button" id="logout" style="width:100%">Atsijungti</button></p>`;
-  $('prF').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));try{PROF=(await api(`/rest/v1/profiliai?user_id=eq.${ses.id}`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(v)}))[0]||PROF;acMsg('Profilis išsaugotas.')}catch(x){acMsg('Nepavyko: '+x.message)}};
+  $('prF').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));v.iban=(v.iban||'').replace(/\s+/g,'').toUpperCase();if(v.iban&&!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(v.iban))return acMsg('Neteisingas IBAN formatas.');try{PROF=(await api(`/rest/v1/profiliai?user_id=eq.${ses.id}`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(v)}))[0]||PROF;acMsg('Profilis išsaugotas.')}catch(x){acMsg('Nepavyko: '+x.message)}};
   $('logout').onclick=async()=>{try{await api('/auth/v1/logout?scope=local',{method:'POST'})}catch(e){}setSes(null);location.href=location.pathname}}
  if($('newIt'))$('newIt').onclick=()=>openForm()}
 function rq(r,seller){const k=r.kontaktai||{},b=(a,l,p)=>`<button class="btn${p?' pri':''}" type="button" data-rq="${r.id}" data-a="${a}">${l}</button>`;let a='';
  if(seller&&r.busena==='nauja')a=(r.budas==='nuoma'?'':`<label class="note" style="margin:0">Atsiimti iki<input type="date" id="dd-${r.id}" value="${iso(addD(today,7))}" min="${iso(today)}"></label>`)+b('patvirtinti','Patvirtinti',1)+b('atmesti','Atmesti');
  else if(seller&&r.busena==='patvirtinta')a=b('ivykdyta',r.budas==='nuoma'?'Grąžinta, užbaigti':'Sandoris įvyko',1)+b('atsaukti','Atšaukti');
  else if(!seller&&(r.busena==='nauja'||r.busena==='patvirtinta'))a=b('atsaukti','Atšaukti užklausą');
- if(seller&&STAFF&&!r.pardavejo_id&&k.tipas==='jur'&&r.busena!=='atmesta'&&r.busena!=='atsaukta')a+=`<button class="btn" type="button" data-inv="${r.grupe}">Sąskaita</button>`;
+ const own=r.pardavejo_id===ses.id||(!r.pardavejo_id&&STAFF);if(seller&&STAFF&&!own){a='';if(r.busena==='nauja')a='<span class="note">Laukia savininko patvirtinimo</span>'}
+ const pb=(x,l)=>`<button class="btn" type="button" data-pay="${r.id}" data-a="${x}">${l}</button>`;
+ if(STAFF&&seller){if(r.mokejimas==='laukiama')a+=pb('apmoketa','Pažymėti: apmokėta');if(r.mokejimas==='apmoketa'&&!r.ismoketa&&r.busena==='ivykdyta')a+=pb('ismoketa',r.pardavejo_id?'Pažymėti: išmokėta savininkui':'Pažymėti: pervesta teatrui');if(r.mokejimas==='apmoketa'&&!r.ismoketa&&(r.busena==='atsaukta'||r.busena==='atmesta'))a+=pb('grazinta','Pažymėti: grąžinta pirkėjui')}
+ if(!seller&&r.busena==='patvirtinta'&&r.mokejimas==='laukiama')a=`<button class="btn pri" type="button" disabled>Apmokėti ${eur(+r.suma)}</button>`+a;
+ if(seller&&STAFF&&k.tipas==='jur'&&r.busena!=='atmesta'&&r.busena!=='atsaukta')a+=`<button class="btn" type="button" data-inv="${r.grupe}">Sąskaita</button>`;
+ const so=PROFS[r.pardavejo_id],pay=r.mokejimas&&r.mokejimas!=='nelaukiama'?`<p class="note">Mokėjimas: <b>${MOK[r.mokejimas]}</b>${r.ismoketa?` · išmokėta ${r.ismoketa}`:''}${STAFF&&seller?` · savininkas: ${r.pardavejo_id?esc(so?(so.imone||so.vardas):'naudotojas')+(so&&so.iban?', IBAN '+esc(so.iban):', <span class="warn">IBAN nenurodytas</span>'):'Alytaus miesto teatras'}`:''}</p>`:'';
  return `<li class="rq"><div class="rqh"><b>${esc(r.daikto_pavadinimas)}</b><span class="stt ${r.busena}">${BUS[r.busena]}</span></div>
  <p class="note">${BUD[r.budas]}${r.budas==='nuoma'?` · ${r.nuo} – ${r.iki}`:''} · ${eur(+r.suma)} · pateikta ${new Date(r.sukurta).toLocaleDateString('lt-LT')}${r.atsiimti_iki?` · <b>atsiimti iki ${r.atsiimti_iki}</b>`:''}</p>
  ${seller?`<p class="note">Užsakovas: ${esc(k.vardas||'')}${k.im_pav?', '+esc(k.im_pav):''} · <a href="mailto:${esc(k.email||'')}" style="color:inherit">${esc(k.email||'')}</a>${k.tel?' · '+esc(k.tel):''}${r.zinute?`<br>„${esc(r.zinute)}“`:''}</p>`:''}
- ${!seller&&r.busena==='patvirtinta'?'<p class="note">Savininkas susisieks su jumis el. paštu dėl atsiėmimo.</p>':''}${a?`<div class="rqa">${a}</div>`:''}</li>`}
+ ${pay}${!seller&&r.busena==='patvirtinta'?(r.mokejimas==='laukiama'?'<p class="note">Mokėjimas internetu bus įjungtas, kai platforma pasirašys sutartį su mokėjimų paslaugos teikėju. Administratorius susisieks dėl apmokėjimo.</p>':'<p class="note">Savininkas susisieks su jumis el. paštu dėl atsiėmimo.</p>'):''}${a?`<div class="rqa">${a}</div>`:''}</li>`}
 $('accDlg').addEventListener('click',async e=>{const t=e.target;
  const tb=t.closest('[data-tab]');if(tb){accTab=tb.dataset.tab;acMsg('');if(accTab==='daiktai')await loadMine();renderAccDlg();return}
  const q=t.closest('[data-rq]');if(q){const id=q.dataset.rq,a=q.dataset.a,p={p_id:id,p_veiksmas:a};if(a==='patvirtinti'&&$('dd-'+id))p.p_data=$('dd-'+id).value;
   q.disabled=true;try{await api('/rest/v1/rpc/keisti_uzklausa',{method:'POST',body:JSON.stringify(p)});await loadItems();renderAll();await openAcc();acMsg({patvirtinti:'Patvirtinta. Užsakovas tai matys savo paskyroje.',atmesti:'Užklausa atmesta.',ivykdyta:'Pažymėta kaip įvykdyta.',atsaukti:'Atšaukta.'}[a])}catch(x){q.disabled=false;acMsg('Nepavyko: '+x.message)}return}
  const dl=t.closest('[data-del]');if(dl){if(dl.dataset.sure!=='1'){dl.dataset.sure='1';dl.textContent='Tikrai ištrinti?';return}
   try{await api(`/rest/v1/daiktai?id=eq.${encodeURIComponent(dl.dataset.del)}`,{method:'DELETE'});await loadMine();await loadItems();renderAll();renderAccDlg();acMsg('Daiktas ištrintas.')}catch(x){acMsg('Nepavyko: '+x.message)}return}
- const iv=t.closest('[data-inv]');if(iv){const g=REQS.filter(r=>r.grupe===iv.dataset.inv&&!r.pardavejo_id),n=g.find(r=>r.budas==='nuoma'),k=g[0].kontaktai||{};
+ const py=t.closest('[data-pay]');if(py){py.disabled=true;try{await api('/rest/v1/rpc/mokejimo_busena',{method:'POST',body:JSON.stringify({p_id:py.dataset.pay,p_veiksmas:py.dataset.a})});await openAcc();acMsg('Mokėjimo būsena atnaujinta.')}catch(x){py.disabled=false;acMsg('Nepavyko: '+x.message)}return}
+ const iv=t.closest('[data-inv]');if(iv){const g=REQS.filter(r=>r.grupe===iv.dataset.inv&&r.busena!=='atmesta'&&r.busena!=='atsaukta'),n=g.find(r=>r.budas==='nuoma'),k=g[0].kontaktai||{};
   $('accDlg').close();showInv(k,{cart:g.map(r=>r.budas==='nuoma'?r.daikto_id:r.daikto_id+(r.budas==='pirkimas'?'@p':'@g')),st:n?pd(n.nuo):null,en:n?pd(n.iki):null,opt:{},back:'acc'})}});
 
 /* daikto įkėlimas ir redagavimas */
@@ -770,16 +779,17 @@ function showInv(v,src){invV=v;invSrc=src||{cart,st,en,opt};invS.isNo=`IS-${iso(
  $('invStaff').innerHTML=STAFF?`<label>Dokumentas<select id="sT"><option value="sf">Sąskaita faktūra</option><option value="is">Išankstinė sąskaita</option></select></label><label>Serija<input id="sS"></label><label>Nr.<input id="sN" inputmode="numeric"></label><label>Data<input id="sD" type="date"></label><label>Išrašė<input id="sI"></label>`:'';
  if(STAFF){const m={sT:'tipas',sS:'ser',sN:'nr',sD:'data',sI:'israse'};for(const k in m){$(k).value=invS[m[k]];$(k).oninput=e=>{invS[m[k]]=e.target.value;renderInv()}}}
  renderInv();$('inv').scrollTop=0}
-function renderInv(){const v=invV,S=invSrc,st=S.st,en=S.en,opt=S.opt||{},its=S.cart.filter(k=>cm(k)==='n').map(byId).filter(i=>i&&isT(i)),bys=S.cart.filter(k=>cm(k)==='p').map(k=>byId(cid(k))).filter(i=>i&&isT(i)),d=st&&en?Math.max(1,Math.round((en-st)/864e5)):0,P=CFG.pardavejas||{};
+function renderInv(){const v=invV,S=invSrc,st=S.st,en=S.en,opt=S.opt||{},its=S.cart.filter(k=>cm(k)==='n').map(byId).filter(Boolean),bys=S.cart.filter(k=>cm(k)==='p').map(k=>byId(cid(k))).filter(Boolean),d=st&&en?Math.max(1,Math.round((en-st)/864e5)):0,P=ADM();
  const sf=STAFF&&invS.tipas==='sf',dt=STAFF?pd(invS.data||iso(today)):today,due=addD(dt,CFG.apmokejimo_terminas_dienu||7);
  const no=sf?`${invS.ser||''} Nr. ${invS.nr||'…'}`:invS.isNo;
  const L=its.map(i=>[`${i.kategorija==='Kostiumas'?'Kostiumo':i.kategorija==='Dekoracija'?'Dekoracijos':'Rekvizito'} nuoma: ${i.pavadinimas}, ${iso(st)}–${iso(en)} (${d} ${parW(d)})`,1,'paslauga',rent(i,d)]);
  if(its.length)L.push(['Užsakymo administravimo mokestis',1,'vnt.',CFG.uzsakymo_mokestis]);
- const nc=its.filter(i=>i.kategorija==='Kostiumas').length;if(nc)L.push(['Kostiumų valymas',nc,'vnt.',CFG.kostiumo_valymas]);
- bys.forEach(i=>L.push([`Pardavimas: ${i.pavadinimas}`,1,'vnt.',i.pardavimo_kaina||0]));
+ const nc=its.filter(i=>isT(i)&&i.kategorija==='Kostiumas').length;if(nc)L.push(['Kostiumų valymas',nc,'vnt.',CFG.kostiumo_valymas]);
+ bys.forEach(i=>L.push([`Pardavimas: ${i.pavadinimas}`,1,'vnt.',+i.pardavimo_kaina||0]));
+ const kp=+CFG.komisinis_proc||0,base=L.reduce((a,l)=>a+l[1]*l[3],0);if(kp>0)L.push([`Platformos administravimo mokestis (${kp} %)`,1,'paslauga',Math.round(base*kp)/100]);
  const tot=Math.round(L.reduce((a,l)=>a+l[1]*l[3],0)*100)/100;
- $('paper').innerHTML=`<div class="hd"><div><img src="${document.querySelector('.logo').src}" alt="Alytaus miesto teatras"></div><div class="meta"><h1>${sf?'SĄSKAITA FAKTŪRA':'IŠANKSTINĖ SĄSKAITA'}</h1><div>${sf?'Serija ':''}${esc(no)}</div><div>Data: ${iso(dt)}</div><div>Apmokėti iki: ${iso(due)}</div></div></div>
- <div class="parties"><div><h3>Pardavėjas</h3><p><b>${esc(P.pavadinimas||'')}</b><br>Įmonės kodas ${esc(P.kodas||'')}<br>${esc(P.adresas||'')}<br>Ne PVM mokėtojas${P.banko_saskaita?`<br>A. s. ${esc(P.banko_saskaita)}${P.bankas?', '+esc(P.bankas):''}`:''}</p></div>
+ $('paper').innerHTML=`<div class="hd"><div><b style="font-size:18px">${esc(P.pavadinimas||'Administruojanti įstaiga')}</b><br><small>Rekvizito ir kostiumų platforma, kuruoja Alytaus miesto teatras</small></div><div class="meta"><h1>${sf?'SĄSKAITA FAKTŪRA':'IŠANKSTINĖ SĄSKAITA'}</h1><div>${sf?'Serija ':''}${esc(no)}</div><div>Data: ${iso(dt)}</div><div>Apmokėti iki: ${iso(due)}</div></div></div>
+ <div class="parties"><div><h3>Pardavėjas</h3><p><b>${esc(P.pavadinimas||'[Administruojančios įstaigos pavadinimas]')}</b><br>Įmonės kodas ${esc(P.kodas||'[kodas]')}<br>${esc(P.adresas||'[adresas]')}<br>Ne PVM mokėtojas${P.banko_saskaita?`<br>A. s. ${esc(P.banko_saskaita)}${P.bankas?', '+esc(P.bankas):''}`:''}</p></div>
  <div><h3>Pirkėjas</h3><p><b>${esc(v.im_pav)}</b><br>Įmonės kodas ${esc(v.im_kodas)}${v.im_pvm?`<br>PVM mokėtojo kodas ${esc(v.im_pvm)}`:''}<br>${esc(v.im_adr)}${v.vardas?`<br>Kontaktinis asmuo: ${esc(v.vardas)}`:''}</p></div></div>
  <table><thead><tr><th>Nr.</th><th>Paslauga / prekė</th><th class="r">Kiekis</th><th>Mato vnt.</th><th class="r">Kaina, €</th><th class="r">Suma, €</th></tr></thead>
  <tbody>${L.map((l,k)=>`<tr><td>${k+1}</td><td>${esc(l[0])}</td><td class="r">${l[1]}</td><td>${l[2]}</td><td class="r">${l[3].toLocaleString('lt-LT',{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td class="r">${(l[1]*l[3]).toLocaleString('lt-LT',{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr>`).join('')}</tbody>

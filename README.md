@@ -35,7 +35,11 @@ Bet kas gali **užsiregistruoti** el. paštu (mygtukas „Prisijungti“ → „
 
 Sandorio taisyklės tikrinamos duomenų bazėje (`supabase/schema2.sql`, funkcijos `pateikti_uzklausas` ir `keisti_uzklausa`): negalima užsakyti užimtų datų, rezervuoto ar savo daikto. Patvirtinus nuomą, datos pažymimos užimtomis. Patvirtinus pardavimą ar atidavimą, daiktas rezervuojamas iki nurodytos datos; neatsiėmus laiku, jis vėl laisvas. Pažymėjus „Sandoris įvyko“, daiktas dingsta iš katalogo.
 
-Teatro daiktų užklausas mato ir tvarko visi darbuotojai. Darbuotojai gali paslėpti netinkamą naudotojo skelbimą (daikto lange „Paslėpti skelbimą“).
+Platformą administruoja atskira įstaiga, kuri teikia administravimo paslaugą teatrui. Jos darbuotojai (lentelė `darbuotojai`) mato **visus** sandorius, tvarko teatro daiktų užklausas, išrašo sąskaitas ir seka mokėjimus: „apmokėta“, „išmokėta savininkui“, „grąžinta pirkėjui“ (funkcija `mokejimo_busena`).
+
+**Mokėjimai.** Visi sandoriai apmokami per platformą. Mokėjimas internetu (Paysera, Montonio ar Stripe Connect) bus prijungtas, kai administruojanti įstaiga pasirašys sutartį su mokėjimų paslaugos teikėju. Iki tol mokėjimo būsenas administratorius žymi rankiniu būdu. Pardavėjai profilyje nurodo IBAN išmokoms.
+
+**Nustatymai** (`nustatymai.duomenys`): `administratorius` — įstaigos rekvizitai sąskaitoms (pavadinimas, kodas, adresas, banko_saskaita, bankas); `komisinis_proc` — platformos mokestis procentais (0, jei neimamas). Darbuotojai gali paslėpti netinkamą naudotojo skelbimą (daikto lange „Paslėpti skelbimą“).
 
 ### Būtini Supabase nustatymai
 

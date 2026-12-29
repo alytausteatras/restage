@@ -211,3 +211,9 @@ create or replace function private.kertasi(u jsonb, a date, b date) returns bool
 language sql immutable set search_path = ''
 as $$ select exists (select 1 from jsonb_array_elements(coalesce(u,'[]'::jsonb)) e where (e->>0)::date < b and (e->>1)::date >= a) $$;;
 
+
+-- migracija: administratorius_mokejimai (2026-12-29)
+-- Platformą administruoja kita įstaiga: mato visus sandorius, seka mokėjimus ir išmokas.
+-- Žr. Supabase: profiliai.iban, uzklausos.mokejimas, uzklausos.ismoketa,
+-- funkcija public.mokejimo_busena(p_id, p_veiksmas), trigeris laukti_mokejimo,
+-- nustatymai.duomenys.administratorius ir komisinis_proc.
