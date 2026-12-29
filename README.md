@@ -25,7 +25,25 @@ Daiktai ir nustatymai saugomi Supabase projekte `restage`, lentelėse `daiktai` 
 
 Darbuotojas prisijungia adresu https://alytausteatras.github.io/restage/?darbuotojas
 
-## Kaip pridėti naują daiktą
+## Naudotojai ir sandoriai (2 etapas)
+
+Bet kas gali **užsiregistruoti** el. paštu (mygtukas „Prisijungti“ → „Registruotis“). Registruotas naudotojas gali:
+
+- **įkelti savo daiktą** nuomai, pardavimui ar atiduoti („Įkelti daiktą“). Paros kainą gali nurodyti pats; palikus tuščią, taikoma teatro formulė;
+- **siųsti užklausas**: krepšelio turinys įrašomas į lentelę `uzklausos`, po vieną eilutę kiekvienam daiktui;
+- skiltyje **Paskyra** matyti gautas ir savo užklausas, jas patvirtinti, atmesti, pažymėti įvykdytas ar atšaukti.
+
+Sandorio taisyklės tikrinamos duomenų bazėje (`supabase/schema2.sql`, funkcijos `pateikti_uzklausas` ir `keisti_uzklausa`): negalima užsakyti užimtų datų, rezervuoto ar savo daikto. Patvirtinus nuomą, datos pažymimos užimtomis. Patvirtinus pardavimą ar atidavimą, daiktas rezervuojamas iki nurodytos datos; neatsiėmus laiku, jis vėl laisvas. Pažymėjus „Sandoris įvyko“, daiktas dingsta iš katalogo.
+
+Teatro daiktų užklausas mato ir tvarko visi darbuotojai. Darbuotojai gali paslėpti netinkamą naudotojo skelbimą (daikto lange „Paslėpti skelbimą“).
+
+### Būtini Supabase nustatymai
+
+1. **Authentication → URL Configuration → Site URL**: `https://alytausteatras.github.io/restage/`, ir tą patį adresą įrašykite į **Redirect URLs**. Kitaip patvirtinimo laiškų nuorodos neveiks.
+2. **Authentication → Emails → SMTP Settings**: prijunkite savo pašto siuntimo paslaugą. Numatytasis Supabase siuntėjas siunčia tik projekto komandos nariams ir labai ribotą kiekį laiškų.
+3. Rekomenduojama: **Authentication → Providers → Email → Prevent use of leaked passwords**.
+
+## Kaip pridėti naują teatro daiktą
 
 1. Įkelkite nuotrauką į aplanką `img/` (**Add file → Upload files**). Rinkitės JPG arba WebP formatą, iki ~300 KB, kvadratinę arba 4:3. Failo pavadinime nenaudokite tarpų ir lietuviškų raidžių, pvz., `img/raudona-kede.jpg`.
 2. Supabase atidarykite **Table Editor → daiktai → Insert row**, užpildykite laukus ir išsaugokite. Daiktas kataloge atsiranda iš karto.
