@@ -89,12 +89,12 @@ h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0;te
 .own input{min-height:38px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 8px;margin:0 6px}
 .own pre{white-space:pre-wrap;background:var(--soft);padding:8px;border-radius:6px;font-size:13px}
 .sec{font-family:'Inter Tight',sans-serif;font-size:16px;margin:14px 0 4px}
-@media(max-width:700px){.bar{position:static}.bar .wrap{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.sp{display:none}.bar .chip,.bar label{flex:none}}
+@media(max-width:700px){.bar{position:static}.bar .wrap{flex-wrap:wrap;gap:8px}.sp{display:none}.bar .seg{display:flex;width:100%;flex:none}.bar .seg button{flex:1 1 auto;padding:0 8px;font-size:14px}.bar .chip{flex:none}.bar label{flex:1 1 0;min-width:0}.bar select{width:100%}}
 .res{font-size:14px;color:var(--mut);margin:16px 0 0}
 </style>
 <div class="band bar"><div class="wrap">
   <div class="seg" role="group" aria-label="Paskirtis" id="modes"></div>
-  <div id="cats" style="display:contents"></div>
+  <label><span class="vh">Kategorija</span><select id="cats"></select></label>
   <span class="sp"></span>
   <button class="chip" id="fFree" aria-pressed="false">Tik laisvi</button>
   <label><span class="vh">Rūšiuoti</span><select id="sort"><option value="rec">Rekomenduojami</option><option value="new">Naujausi</option><option value="lo">Pigiausi</option><option value="hi">Brangiausi</option></select></label>
@@ -380,7 +380,7 @@ function renderHead(){
 }
 function renderBar(){
  const cs=['Visi',...new Set(items.map(i=>i.kategorija))];
- $('cats').innerHTML=cs.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===cat}">${c==='Visi'?'Visos kategorijos':esc(c)}</button>`).join('');
+ $('cats').innerHTML=cs.map(c=>`<option value="${esc(c)}" ${c===cat?'selected':''}>${c==='Visi'?'Visos kategorijos':esc(c)}</option>`).join('');
  $('fFree').setAttribute('aria-pressed',onlyFree&&!!st);$('modes').innerHTML=MODES.map(([k,l])=>`<button data-mode="${k}" aria-pressed="${k===mode}">${l}</button>`).join('');
 }
 function list(){
@@ -577,6 +577,7 @@ $('dateBtn').onclick=openDates;
 $('cartBtn').onclick=openCart;
 $('favBtn').onclick=()=>{onlyFav=!onlyFav;renderAll();$('res').scrollIntoView({behavior:'smooth',block:'start'})};
 $('fFree').onclick=()=>{if(st){onlyFree=!onlyFree;renderAll()}};
+$('cats').onchange=e=>{cat=e.target.value;renderAll()};
 $('sort').onchange=e=>{sort=e.target.value;renderGrid()};
 $('offerBtn').onclick=e=>{e.preventDefault();location.href=`mailto:${CFG.el_pastas}?subject=${encodeURIComponent('Siūlau daiktą nuomai')}&body=${encodeURIComponent('Daikto pavadinimas:\nKategorija (rekvizitas / kostiumas / dekoracija):\nAprašymas, matmenys ar dydis:\nVertė:\nAr galima ir parduoti (kaina):\nSavininkas ir kontaktai:\n\nPridėkite 2–3 nuotraukas.')}`};
 
