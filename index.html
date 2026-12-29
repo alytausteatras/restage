@@ -258,6 +258,8 @@ dialog::backdrop{background:rgb(0 0 0/.55)}
 @media print{body>*:not(#inv){display:none!important}#inv{position:static;background:#fff;overflow:visible}#inv .tb{display:none}.paper{box-shadow:none;margin:0;width:auto;padding:0}@page{size:A4;margin:15mm}}
 </style>
 <section id="inv" hidden aria-label="Sąskaita"><div class="tb"><button class="btn" id="invBack">← Grįžti</button><span id="invStaff" style="display:contents"></span><span style="flex:1"></span><button class="btn pri" id="invPrint">Atsisiųsti PDF / spausdinti</button></div><div class="paper" id="paper"></div></section>
+<dialog id="logDlg" aria-labelledby="lgTitle"><div class="dh"><h2 id="lgTitle">Darbuotojo prisijungimas</h2><button class="xb" data-close aria-label="Uždaryti">×</button></div><div class="db"><form class="form" id="logF"><label>El. paštas<input name="email" type="email" required autocomplete="username"></label><label>Slaptažodis<input name="password" type="password" required autocomplete="current-password"></label><div class="err" id="logErr" role="alert"></div><button class="btn pri" style="width:100%">Prisijungti</button></form><p class="note">Uždarę šį langą katalogą matysite kaip lankytojas.</p></div></dialog>
+<div id="staffBar" hidden style="position:fixed;left:12px;bottom:12px;z-index:5;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px">Darbuotojas: <span id="staffWho"></span> <button class="btn" id="staffOut" style="min-height:32px">Atsijungti</button></div>
 <dialog id="cartDlg" aria-labelledby="ctTitle"><div class="dh"><h2 id="ctTitle">Jūsų krepšelis</h2><button class="xb" data-close aria-label="Uždaryti">×</button></div><div class="db" id="ctBody"></div></dialog>
 
 <style>
@@ -368,7 +370,6 @@ const KM={p:'pirkti',g:'pasiimti'};
 const cid=k=>k.split('@')[0],cm=k=>k.split('@')[1]||'n';
 const resUntil=it=>it.rezervuota_iki&&pd(it.rezervuota_iki)>=today?pd(it.rezervuota_iki):null;
 const inCart=id=>cart.some(k=>cid(k)===id);
-let ovr={};
 let cart=ls.get('cart',[]),fav=new Set(ls.get('fav',[])),opt={ins:false,tr:false,dest:4};
 let st=null,en=null;{const s=ls.get('dates',null);if(s&&pd(s[0])>=today){st=pd(s[0]);en=pd(s[1])}}
 let dst=st,den=en,picking=false,view=new Date((st||today).getFullYear(),(st||today).getMonth(),1);
@@ -418,13 +419,27 @@ function renderAll(){renderHead();renderBar();renderGrid();save()}
 
 /* item dialog */
 let cur=null;
-function ownerPanel(it){const R0=resUntil(it),fut=(it.uzimta||[]).filter(r=>pd(r[1])>=today);
- return `<div class="own"><b>Savininko veiksmai (darbuotojo režimas)</b><br>${fut.length?`<span class="warn">Daiktas išnuomotas: ${fut.map(r=>r[0]+' – '+r[1]).join(', ')}. Atsiėmimo datą nustatykite po nuomos pabaigos.</span><br>`:''}${R0?`Rezervuota iki ${fmt(R0)}<br><button class="btn" id="oDone" style="min-height:38px;margin-top:8px">Sandoris įvyko</button> <button class="btn" id="oCancel" style="min-height:38px;margin-top:8px">Atšaukti rezervaciją</button>`:`Atsiimti iki<input type="date" id="oDate" value="${iso(addD(today,7))}" min="${iso(today)}"><button class="btn pri" id="oOk" style="min-height:38px;margin-top:8px">Patvirtinti sandorį</button>`}<div id="oOut"></div></div>`}
-function bindOwner(it){const out=t=>{$('oOut').innerHTML=`<p class="note" style="margin:10px 0 4px">Pakeitimas matomas tik šioje naršyklėje. Kad matytų visi, faile data/items.json prie daikto „${esc(it.id)}“ įrašykite:</p><pre>${esc(t)}</pre><a class="btn" style="min-height:38px" href="https://github.com/alytausteatras/restage/edit/main/data/items.json" target="_blank" rel="noopener">Atidaryti items.json GitHub</a>`};
- const apply=(o,t)=>{ovr[it.id]=Object.assign(ovr[it.id]||{},o);ls.set('ovr',ovr);Object.assign(it,o);renderAll();openItem(it.id);out(t)};
- if($('oOk'))$('oOk').onclick=()=>{const v=$('oDate').value;if(!v)return;apply({rezervuota_iki:v,busena:'rezervuota'},`"busena": "rezervuota", "rezervuota_iki": "${v}"`)};
- if($('oCancel'))$('oCancel').onclick=()=>apply({rezervuota_iki:'',busena:'aktyvus'},`"busena": "aktyvus", "rezervuota_iki": ""`);
- if($('oDone'))$('oDone').onclick=()=>{apply({busena:'baigta'},`"busena": "baigta"`);$('itBody').insertAdjacentHTML('afterbegin','<p class="avail"><b>Sandoris įvykdytas.</b> Daiktas nebematomas kataloge.</p>')}}
+function ownerPanel(it){const R0=resUntil(it),all=it.uzimta||[],fut=all.map((r,n)=>[r,n]).filter(([r])=>pd(r[1])>=today);
+ if(!DB)return '<div class="own"><b>Darbuotojo režimas</b><br><span class="warn">Duomenų bazė nepasiekiama, rodoma atsarginė katalogo kopija. Pakeitimų dabar įrašyti negalima.</span></div>';
+ return `<div class="own"><b>Savininko veiksmai (darbuotojo režimas)</b>
+ ${it.busena==='baigta'?'<p style="margin:8px 0 0">Sandoris įvykdytas, lankytojai daikto nebemato.</p><button class="btn" id="oBack" style="min-height:38px;margin-top:8px">Grąžinti į katalogą</button>':`<p style="margin:8px 0 4px"><b>Pardavimas ar atidavimas</b></p>${R0?`Rezervuota iki ${fmt(R0)}<br><button class="btn" id="oDone" style="min-height:38px;margin-top:8px">Sandoris įvyko</button> <button class="btn" id="oCancel" style="min-height:38px;margin-top:8px">Atšaukti rezervaciją</button>`:`${fut.length?'<span class="warn">Daiktas turi būsimų nuomų. Atsiėmimo datą nustatykite po jų pabaigos.</span><br>':''}Atsiimti iki<input type="date" id="oDate" value="${iso(addD(today,7))}" min="${iso(today)}"><button class="btn pri" id="oOk" style="min-height:38px;margin-top:8px">Patvirtinti sandorį</button>`}
+ ${has(it,'nuoma')?`<p style="margin:14px 0 4px"><b>Nuomos laikotarpiai</b></p>${fut.map(([r,n])=>`<div style="margin:4px 0">${esc(r[0])} – ${esc(r[1])} <button class="btn" data-urm="${n}" style="min-height:32px">Pašalinti</button></div>`).join('')||'Būsimų nuomų nėra.'}<div style="margin-top:8px">Nuo<input type="date" id="uA" value="${iso(st||today)}" min="${iso(today)}">iki<input type="date" id="uB" value="${iso(en||addD(today,2))}" min="${iso(today)}"><button class="btn" id="uAdd" style="min-height:38px;margin-top:8px">Pažymėti užimta</button></div>`:''}`}
+ <div id="oOut" role="status"></div></div>`}
+function bindOwner(it){if(!$('oOut'))return;const out=t=>{if($('oOut'))$('oOut').innerHTML=`<p class="note" style="margin:10px 0 0">${esc(t)}</p>`};
+ const apply=async(o,ok)=>{$('itBody').querySelectorAll('.own button').forEach(x=>x.disabled=true);
+  try{const rows=await api(`/rest/v1/daiktai?id=eq.${encodeURIComponent(it.id)}&atnaujinta=eq.${encodeURIComponent(it.atnaujinta)}`,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(o)});
+   if(!rows.length){await loadItems();renderAll();openItem(it.id);out('Neįrašyta: daiktą ką tik pakeitė kitas darbuotojas. Rodoma naujausia būsena, bandykite dar kartą.');return}
+   Object.assign(it,fromDb(rows[0]));renderAll();openItem(it.id);out(ok)}
+  catch(e){openItem(it.id);out('Neįrašyta: '+e.message)}};
+ const on=(id,f)=>{if($(id))$(id).onclick=f};
+ on('oOk',()=>{const v=$('oDate').value;if(!v||v<iso(today))return out('Nurodykite atsiėmimo datą.');apply({rezervuota_iki:v,busena:'rezervuota'},'Įrašyta. Rezervaciją mato visi lankytojai.')});
+ on('oCancel',()=>apply({rezervuota_iki:null,busena:'aktyvus'},'Rezervacija atšaukta. Daiktas vėl laisvas.'));
+ on('oDone',()=>apply({busena:'baigta'},'Įrašyta. Lankytojai daikto kataloge nebemato.'));
+ on('oBack',()=>apply({busena:'aktyvus',rezervuota_iki:null},'Daiktas grąžintas į katalogą.'));
+ on('uAdd',()=>{const a=$('uA').value,b=$('uB').value;if(!a||!b||b<a)return out('Patikrinkite datas: pabaiga turi būti ne ankstesnė už pradžią.');
+  if((it.uzimta||[]).some(r=>r[0]<=b&&r[1]>=a))return out('Šios datos kertasi su jau įrašyta nuoma.');
+  apply({uzimta:[...(it.uzimta||[]),[a,b]].sort((x,y)=>x[0].localeCompare(y[0]))},'Įrašyta. Šios datos užimtos visiems lankytojams.')});
+ $('itBody').querySelectorAll('[data-urm]').forEach(x=>x.onclick=()=>apply({uzimta:it.uzimta.filter((_,n)=>n!==+x.dataset.urm)},'Laikotarpis pašalintas.'))}
 function openItem(id){const it=byId(id);if(!it)return;cur=id;
  const d=days(),b=busy(it),R0=resUntil(it),inC=cart.includes(id),inP=cart.includes(id+'@p'),inG=cart.includes(id+'@g'),rentable=has(it,'nuoma'),sale=has(it,'pardavimas'),give=has(it,'atidavimas');
  $('itTitle').textContent=it.pavadinimas;
@@ -441,12 +456,12 @@ function openItem(id){const it=byId(id);if(!it)return;cur=id;
   ${rentable&&it.kategorija==='Kostiumas'?`<p class="note">Po nuomos kostiumas valomas (${eur(CFG.kostiumo_valymas)}).</p>`:''}${rentable&&it.ku===2?'<p class="note">Unikalus daiktas: nuomojamas tik su draudimu.</p>':''}
   ${rentable?'<p class="note">Ilgesnei nuomai paros kaina mažėja. <a href="kainodara.html" style="color:inherit">Kainodara</a></p>':''}
   ${(sale||give)&&!rentable?'<p class="note">Įsidėjus į krepšelį ir išsiuntus užklausą, savininkas patvirtina sandorį ir nurodo, iki kada daiktą atsiimti. Iki tol daiktas rezervuojamas jums.</p>':''}
-  ${STAFF&&(sale||give)?ownerPanel(it):''}</div></div>`;
+  ${STAFF?ownerPanel(it):''}</div></div>`;
  if($('addIt'))$('addIt').onclick=()=>{cart=cart.filter(k=>cid(k)!==id);cart.push(id);renderAll();openItem(id);$('itOk').innerHTML='Pridėta į krepšelį. <button class="btn" id="goCart" style="min-height:36px;margin-left:6px">Peržiūrėti krepšelį</button>';$('goCart').onclick=()=>{$('itemDlg').close();openCart()}};
  const addK=k=>{cart=cart.filter(x=>cid(x)!==id);cart.push(k);renderAll();openItem(id);$('itOk').innerHTML='Pridėta į krepšelį. <button class="btn" id="goCart" style="min-height:36px;margin-left:6px">Peržiūrėti krepšelį</button>';$('goCart').onclick=()=>{$('itemDlg').close();openCart()}};
  if($('buyIt'))$('buyIt').onclick=()=>addK(id+'@p');
  if($('takeIt'))$('takeIt').onclick=()=>addK(id+'@g');
- if(STAFF&&(sale||give))bindOwner(it);
+ if(STAFF)bindOwner(it);
  $('share').onclick=async()=>{const u=location.href.split('#')[0]+'#d-'+id;try{await navigator.clipboard.writeText(u);$('itOk').textContent='Nuoroda nukopijuota.'}catch(e){$('itOk').textContent=u}};
  if(!$('itemDlg').open)$('itemDlg').showModal();
  history.replaceState(null,'','#d-'+id)}
@@ -555,7 +570,33 @@ function renderCart(){
 }
 
 /* invoice */
-const STAFF=new URLSearchParams(location.search).has('darbuotojas');
+const STAFFQ=new URLSearchParams(location.search).has('darbuotojas');
+let STAFF=false,DB=false;
+/* Supabase. Raktas viešas (publishable): teises riboja duomenų bazės taisyklės, žr. supabase/schema.sql */
+const SB='https://wdcibqkxvjtocfdupkjd.supabase.co',SBK='sb_publishable_ZU1tKNbgdd6nf79ch04THw_v7HC6dlD';
+let ses=ls.get('ses',null);
+const setSes=x=>{ses=x?{a:x.access_token,r:x.refresh_token,e:Date.now()+(x.expires_in-60)*1000,id:x.user.id,m:x.user.email}:null;ls.set('ses',ses)};
+async function sb(path,o={},tok){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+ try{const h={apikey:SBK,'Content-Type':'application/json',...(o.headers||{})};if(tok)h.Authorization='Bearer '+tok;
+  const r=await fetch(SB+path,{...o,headers:h,cache:'no-store',signal:c.signal}),x=await r.text(),j=x?JSON.parse(x):null;
+  if(!r.ok){const e=new Error(j&&(j.msg||j.message||j.error_description)||'klaida '+r.status);e.status=r.status;throw e}return j}
+ catch(e){if(e.status)throw e;throw new Error('nėra ryšio su duomenų baze.')}finally{clearTimeout(t)}}
+async function api(path,o){if(ses&&Date.now()>ses.e){try{setSes(await sb('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:ses.r})}))}catch(e){if(e.status){setSes(null);throw new Error('prisijungimas baigėsi. Atnaujinkite puslapį ir prisijunkite iš naujo.')}throw e}}
+ return sb(path,o,ses&&ses.a)}
+const fromDb=i=>({...i,rezervuota_iki:i.rezervuota_iki||''});
+async function loadItems(){try{const[n,d]=await Promise.all([api('/rest/v1/nustatymai?select=duomenys&id=eq.1'),api('/rest/v1/daiktai?select=*&order=eile,id')]);if(!n.length)throw new Error('tuščia');Object.assign(CFG,n[0].duomenys);items=d.map(fromDb);DB=true}
+ catch(e){const r=await fetch('data/items.json',{cache:'no-cache'}),j=await r.json();Object.assign(CFG,j.nustatymai||{});items=j.daiktai||[];DB=false}}
+const isStaff=async()=>(await api('/rest/v1/darbuotojai?select=user_id')).length>0;
+async function staffLogin(){
+ if(ses){try{if(await isStaff())return true}catch(e){}}
+ const D=$('logDlg'),f=$('logF');D.showModal();
+ return new Promise(res=>{let ok=false;D.addEventListener('close',()=>res(ok),{once:true});
+  f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;$('logErr').textContent='';
+   try{setSes(await sb('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:f.elements.email.value.trim(),password:f.elements.password.value})}));
+    if(await isStaff()){ok=true;f.reset();D.close()}else{setSes(null);$('logErr').textContent='Ši paskyra neturi darbuotojo teisių.'}}
+   catch(x){$('logErr').textContent=x.status===400?'Neteisingas el. paštas arba slaptažodis.':'Prisijungti nepavyko: '+x.message}
+   b.disabled=false}})}
+$('staffOut').onclick=async()=>{try{await api('/auth/v1/logout?scope=local',{method:'POST'})}catch(e){}setSes(null);location.href=location.pathname};
 const U=['','vienas','du','trys','keturi','penki','šeši','septyni','aštuoni','devyni'],TEEN=['dešimt','vienuolika','dvylika','trylika','keturiolika','penkiolika','šešiolika','septyniolika','aštuoniolika','devyniolika'],TEN=['','','dvidešimt','trisdešimt','keturiasdešimt','penkiasdešimt','šešiasdešimt','septyniasdešimt','aštuoniasdešimt','devyniasdešimt'];
 const form3=(n,word)=>{const t=n%100,o=n%10;return t>=10&&t<20||o===0?word[2]:o===1?word[0]:word[1]};
 function w3(n){const h=Math.floor(n/100),r=n%100,o=[];if(h)o.push(h===1?'šimtas':U[h]+' šimtai');if(r>=10&&r<20)o.push(TEEN[r-10]);else{if(r>=20)o.push(TEN[Math.floor(r/10)]);if(r%10)o.push(U[r%10])}return o.join(' ')}
@@ -611,14 +652,14 @@ $('cats').onchange=e=>{cat=e.target.value;renderAll()};
 $('sort').onchange=e=>{sort=e.target.value;renderGrid()};
 $('offerBtn').onclick=e=>{e.preventDefault();location.href=`mailto:${CFG.el_pastas}?subject=${encodeURIComponent('Siūlau daiktą nuomai')}&body=${encodeURIComponent('Daikto pavadinimas:\nKategorija (rekvizitas / kostiumas / dekoracija):\nAprašymas, matmenys ar dydis:\nVertė:\nAr galima ir parduoti (kaina):\nSavininkas ir kontaktai:\n\nPridėkite 2–3 nuotraukas.')}`};
 
-fetch('data/items.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
- Object.assign(CFG,j.nustatymai||{});items=j.daiktai||[];
- ovr=ls.get('ovr',{});for(const k in ovr){const i=byId(k);if(i)Object.assign(i,ovr[k])}
+(async()=>{
+ if(STAFFQ&&await staffLogin()){STAFF=true;invS.tipas='sf';$('staffBar').hidden=false;$('staffWho').textContent=ses.m}
+ await loadItems();
  cart=cart.filter(k=>{const i=byId(cid(k));return i&&i.busena!=='baigta'&&has(i,cm(k)==='n'?'nuoma':cm(k)==='p'?'pardavimas':'atidavimas')});[...fav].forEach(id=>{if(!byId(id))fav.delete(id)});
  $('mail').textContent=CFG.el_pastas;
  renderAll();const h=location.hash.match(/^#d-(.+)$/);if(h&&byId(h[1]))openItem(h[1]);
  const u=location.hash.match(/^#u=(.+)$/);if(u){try{const o=b64d(u[1]);st=pd(o.d[0]);en=pd(o.d[1]);cart=o.i.filter(k=>byId(cid(k)));Object.assign(opt,o.o||{});if(o.b)sent=Object.assign({tipas:'jur'},o.b);history.replaceState(null,'',location.pathname+location.search);renderAll();openCart()}catch(e){}}
-}).catch(()=>{$('grid').innerHTML='<p class="empty">Nepavyko įkelti katalogo. Atnaujinkite puslapį.</p>'});
+})().catch(()=>{$('grid').innerHTML='<p class="empty">Nepavyko įkelti katalogo. Atnaujinkite puslapį.</p>'});
 }
 </script>
 </body>
