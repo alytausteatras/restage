@@ -38,7 +38,6 @@ Puslapis: https://alytausteatras.github.io/restage/
 | `aprasymas` | Trumpas aprašymas | |
 | `matmenys` | Matmenys arba `""` | `"45 × 50 × 90 cm"` |
 | `dydis` | Kostiumo dydis arba `""` | `"40–42"` |
-| `epocha` | Stilius ar epocha (rodoma filtre) | `"XIX a."` |
 | `savininkas` | Kam priklauso daiktas | `"Alytaus miesto teatras"` |
 | `pridetas` | Pridėjimo data (rūšiuojant „Naujausi“) | `"2026-12-09"` |
 | `busena` | `"aktyvus"`, `"rezervuota"` arba `"baigta"` (parduotas ar atiduotas daiktas kataloge nerodomas) | `"aktyvus"` |

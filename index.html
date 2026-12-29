@@ -401,7 +401,7 @@ function renderGrid(){
  $('grid').innerHTML=L.map(it=>{const b=busy(it);return `<article class="card">
   <button class="heart" data-fav="${it.id}" aria-pressed="${fav.has(it.id)}" aria-label="Įsiminti: ${esc(it.pavadinimas)}">${fav.has(it.id)?'♥':'♡'}</button>
   <button class="open" data-open="${it.id}"><div class="ph">${photo(it)}<div class="tags">${resUntil(it)?`<span class="tag res">Rezervuota iki ${iso(resUntil(it)).slice(5)}</span>`:b?'<span class="tag busy">Užimta</span>':''}${has(it,'pardavimas')?'<span class="tag sale">Parduodama</span>':''}${has(it,'atidavimas')?'<span class="tag give">Atiduodama</span>':''}${inCart(it.id)?'<span class="tag">Krepšelyje</span>':''}</div></div>
-  <div class="t"><div class="nm">${esc(it.pavadinimas)}</div><div class="ep">${esc(it.kategorija)}${it.epocha?' · '+esc(it.epocha):''}</div>
+  <div class="t"><div class="nm">${esc(it.pavadinimas)}</div><div class="ep">${esc(it.kategorija)}</div>
   ${priceLine(it,d,b)}</div></button></article>`}).join('')}
 function renderAll(){renderHead();renderBar();renderGrid();save()}
 
@@ -417,7 +417,7 @@ function bindOwner(it){const out=t=>{$('oOut').innerHTML=`<p class="note" style=
 function openItem(id){const it=byId(id);if(!it)return;cur=id;
  const d=days(),b=busy(it),R0=resUntil(it),inC=cart.includes(id),inP=cart.includes(id+'@p'),inG=cart.includes(id+'@g'),rentable=has(it,'nuoma'),sale=has(it,'pardavimas'),give=has(it,'atidavimas');
  $('itTitle').textContent=it.pavadinimas;
- const spec=[['Kategorija',it.kategorija],['Stilius',it.epocha],['Matmenys',it.matmenys],['Dydis',it.dydis],['Savininkas',it.savininkas]].filter(r=>r[1]);
+ const spec=[['Kategorija',it.kategorija],['Matmenys',it.matmenys],['Dydis',it.dydis],['Savininkas',it.savininkas]].filter(r=>r[1]);
  const facts=[rentable?['Paros kaina',`<b class="num">${eur(day(it))}</b>`]:null,['Daikto vertė',`<b class="num">${eur(it.verte)}</b>`],
   give?['Atiduodama','<b>Nemokamai</b>']:['Pardavimo kaina',sale&&it.pardavimo_kaina?`<b class="num">${eur(it.pardavimo_kaina)}</b>`:'<b class="na">Neparduodama</b>']].filter(Boolean);
  $('itBody').innerHTML=`<div class="iv"><div class="ph">${photo(it)}</div><div>
