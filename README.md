@@ -41,6 +41,8 @@ Puslapis: https://alytausteatras.github.io/restage/
 | `epocha` | Stilius ar epocha (rodoma filtre) | `"XIX a."` |
 | `savininkas` | Kam priklauso daiktas | `"Alytaus miesto teatras"` |
 | `pridetas` | Pridėjimo data (rūšiuojant „Naujausi“) | `"2026-12-09"` |
+| `busena` | `"aktyvus"`, `"rezervuota"` arba `"baigta"` (parduotas ar atiduotas daiktas kataloge nerodomas) | `"aktyvus"` |
+| `rezervuota_iki` | Iki kada pirkėjas turi atsiimti daiktą. Praėjus datai, daiktas automatiškai vėl prieinamas | `"2027-01-08"` |
 | `uzimta` | Užimti laikotarpiai: `[["pradžia", "pabaiga"]]` arba `[]` | `[["2026-12-18", "2026-12-22"]]` |
 
 **Svarbu:** tekstas rašomas tarp kabučių `" "`, skaičiai be kabučių, dešimtainė dalis skiriama tašku (`1.5`). Po kiekvieno daikto, išskyrus paskutinį, dedamas kablelis. Jei padarysite klaidą, katalogas parašys „Nepavyko įkelti katalogo“. Tada atidarykite `data/items.json` → **History** ir grąžinkite ankstesnę versiją.
@@ -62,3 +64,10 @@ Skiltyje `nustatymai` → `pardavejas` įrašyti teatro rekvizitai, kurie rodomi
 - **Užsakovas** užklausos formoje pasirenka „Juridinis asmuo“ ir įrašo įmonės rekvizitus. Išsiuntęs užklausą, jis gali atsisiųsti **išankstinę sąskaitą** (PDF). Ji skirta apmokėjimui ir nėra buhalterinis dokumentas.
 - **Teatro darbuotojas** gauna laišką su „Užsakymo nuoroda“. Ją atidarius, užsakymas ir užsakovo rekvizitai užpildomi automatiškai (darbuotojo režimas). Paspaudus **Sąskaita**, įrašoma serija, numeris, data ir išrašiusio asmens vardas, o **sąskaita faktūra** atsisiunčiama kaip PDF.
 - Darbuotojo režimą galima atidaryti ir be nuorodos: prie adreso pridėkite `?darbuotojas`.
+
+## Pardavimas ir atidavimas
+
+1. Pirkėjas įsideda daiktą į krepšelį ir išsiunčia užklausą. Laiške yra „Užsakymo nuoroda“.
+2. Savininkas patvirtina sandorį: atidaro nuorodą (darbuotojo režimas), daikto lange įrašo, iki kada atsiimti, ir paspaudžia **Patvirtinti sandorį**. Puslapis parodo eilutę, kurią reikia įrašyti į `data/items.json`, pvz. `"busena": "rezervuota", "rezervuota_iki": "2027-01-08"`. Įrašius, kataloge daiktas rodomas kaip rezervuotas.
+3. Jei pirkėjas daiktą atsiima, savininkas paspaudžia **Sandoris įvyko** ir įrašo `"busena": "baigta"`. Daiktas dingsta iš katalogo.
+4. Jei pirkėjas iki nurodytos datos neatsiima, nieko daryti nereikia: po tos datos daiktas automatiškai vėl rodomas kaip laisvas.
