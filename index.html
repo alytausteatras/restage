@@ -249,15 +249,15 @@ dialog::backdrop{background:rgb(0 0 0/.55)}
 <dialog id="cartDlg" aria-labelledby="ctTitle"><div class="dh"><h2 id="ctTitle">Jūsų užsakymas</h2><button class="xb" data-close aria-label="Uždaryti">×</button></div><div class="db" id="ctBody"></div></dialog>
 
 <style>
-/* Theme: Vinted-like marketplace colours. Logo stays black/white per brand rules. */
-:root{--acc:#007782;--acc-d:#00626b;--acc-l:light-dark(#e3f1f2,#123536);--bg:light-dark(#fff,#121212);--ink:light-dark(#171717,#f0f0f0);--mut:light-dark(#707070,#a0a0a0);--line:light-dark(#e3e3e3,#333);--soft:light-dark(#f4f5f5,#1d1d1d);--pic:light-dark(#eef0f0,#1f1f1f)}
+/* Theme: calm marketplace blue (blue is the most-liked colour in surveys). Logo stays black/white per brand rules. */
+:root{--acc:#2f5fa7;--acc-d:#244c88;--acc-l:light-dark(#e8eef8,#1a2740);--bg:light-dark(#fff,#121212);--ink:light-dark(#171717,#f0f0f0);--mut:light-dark(#707070,#a0a0a0);--line:light-dark(#e3e3e3,#333);--soft:light-dark(#f4f5f5,#1d1d1d);--pic:light-dark(#eef0f0,#1f1f1f)}
 :focus-visible{outline-color:var(--acc)}
 .btn{border-radius:6px;border:1px solid var(--acc);color:var(--acc);font-weight:500}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:hover{background:var(--acc-d)}
 .top{border-bottom:1px solid var(--line)}
 .cnt{background:#fff;color:var(--acc)}.btn:not(.pri) .cnt{background:var(--acc);color:#fff}
 #favBtn[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}#favBtn[aria-pressed=true] .cnt{background:#fff;color:var(--acc)}
-.hero{background:linear-gradient(120deg,#007782 0%,#005d66 100%);color:#fff}
+.hero{background:linear-gradient(120deg,#2f5fa7 0%,#1f477f 100%);color:#fff}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:32px;align-items:center}
 .hpics{display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;height:clamp(240px,26vw,320px);overflow:hidden}
 .hpics img{width:100%;height:100%;min-height:0;display:block;object-fit:cover;border-radius:10px;box-shadow:0 8px 24px rgb(0 0 0/.25)}
